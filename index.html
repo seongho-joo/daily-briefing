@@ -1014,6 +1014,117 @@
   .lfoot a { color: var(--accent); }
   .lmatch { font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: var(--up-bg); color: var(--up); }
 
+  /* ===== 2026-12-17 컴팩트: 세로 스크롤 길이 축소 ===== */
+  .app { padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+  .masthead { padding-bottom: 9px; margin-bottom: 10px; }
+  .masthead-title { font-size: 21px; margin: 2px 0 8px; }
+  .tabs { margin-bottom: 12px; }
+  .section { padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; }
+  .section-head { margin-bottom: 8px; padding-bottom: 6px; }
+  .section-title { font-size: 14.5px; }
+  .re-card { padding: 10px; margin-bottom: 8px; }
+  .re-price { margin: 6px 0 3px; }
+  .re-sched { margin-bottom: 6px; }
+  .score-row { margin-bottom: 6px; }
+  .score-chip { padding: 3px 1px; font-size: 10.5px; }
+  .wcard { padding: 10px; gap: 5px; }
+  .wprice { font-size: 19px; }
+  .cal-cell { min-height: 34px; padding: 3px 1px 2px; }
+  .feed-item { padding: 6px 4px 6px 9px; }
+  .feed-body { font-size: 12.5px; }
+  .hscroll > * { align-self: flex-start; }
+
+  /* 접기/펼치기 */
+  .fold-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .fold-sum { font-size: 12px; color: var(--ink-sub); line-height: 1.5; }
+  .fold-sum b { color: var(--ink); }
+  .fold-body { margin-top: 8px; }
+
+  /* 캐러셀 점 인디케이터 */
+  .car-dots { display: flex; gap: 4px; justify-content: center; margin-top: 3px; }
+  .car-dot-i { width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+  .car-dot-i.on { background: var(--accent); }
+
+  /* 목록 더 보기 */
+  .feed-more {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    border: 1px dashed var(--border);
+    background: var(--surface-sub);
+    color: var(--ink-sub);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* 메인 대시보드 */
+  .dash { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 560px) { .dash { grid-template-columns: 1fr 1fr; } }
+  .dash-card {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    display: block;
+  }
+  .dash-card:active { background: var(--surface-sub); }
+  .dash-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .dash-kicker {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    text-transform: uppercase;
+    min-width: 0;
+  }
+  .dash-go { font-size: 10.5px; color: var(--ink-muted); font-weight: 700; flex: 0 0 auto; }
+  .dash-main { font-size: 15px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+  .dash-main .dt { font-family: var(--font-mono); color: var(--accent); }
+  .dash-sub { font-size: 11.5px; color: var(--ink-sub); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  @media (min-width: 900px) {
+    .back-btn { display: none; }
+    .panel[data-panel="dashboard"] { display: none !important; }
+    .tab-btn[data-tab="dashboard"] { display: none !important; }
+  }
+
   /* Unlock screen (encrypted build) */
   .unlock {
     position: fixed;
@@ -1105,15 +1216,43 @@
   </header>
 
   <nav class="tabs" id="tabsNav">
-    <button class="tab-btn active" data-tab="morning">☀️ 아침 <span class="tab-badge" id="badgeMorning"></span></button>
+    <button class="tab-btn active" data-tab="dashboard">🏠 대시보드</button>
+    <button class="tab-btn" data-tab="morning">☀️ 아침 <span class="tab-badge" id="badgeMorning"></span></button>
     <button class="tab-btn" data-tab="stocks">📈 주식 <span class="tab-badge" id="badgeStocks"></span></button>
     <button class="tab-btn" data-tab="realestate">🏠 부동산·청약 <span class="tab-badge" id="badgeRe"></span></button>
     <button class="tab-btn" data-tab="monitoring">🛠️ 모니터링 <span class="tab-badge" id="badgeMon"></span></button>
   </nav>
 
   <div class="grid-desktop">
+    <!-- TAB 0: DASHBOARD -->
+    <div class="panel active" data-panel="dashboard">
+      <div class="dash">
+        <button class="dash-card" data-go="morning">
+          <div class="dash-top"><span class="dash-kicker">오늘 · 날씨</span><span class="dash-go">상세 →</span></div>
+          <div class="dash-main" id="dashMorningMain">-</div>
+          <div class="dash-sub" id="dashMorningSub">-</div>
+        </button>
+        <button class="dash-card" data-go="stocks">
+          <div class="dash-top"><span class="dash-kicker">주식 · 속보</span><span class="dash-go">상세 →</span></div>
+          <div class="dash-main" id="dashStockMain">-</div>
+          <div class="dash-sub" id="dashStockSub">-</div>
+        </button>
+        <button class="dash-card" data-go="realestate">
+          <div class="dash-top"><span class="dash-kicker">청약 · 서울 6억 매매</span><span class="dash-go">상세 →</span></div>
+          <div class="dash-main" id="dashReMain">-</div>
+          <div class="dash-sub" id="dashReSub">-</div>
+        </button>
+        <button class="dash-card" data-go="monitoring">
+          <div class="dash-top"><span class="dash-kicker">회사 모니터링</span><span class="dash-go">상세 →</span></div>
+          <div class="dash-main" id="dashMonMain">-</div>
+          <div class="dash-sub" id="dashMonSub">-</div>
+        </button>
+      </div>
+    </div>
+
     <!-- TAB 1: MORNING -->
-    <div class="panel active" data-panel="morning">
+    <div class="panel" data-panel="morning">
+      <button class="back-btn" data-back>← 대시보드</button>
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">📅 오늘 일정</h2>
@@ -1136,6 +1275,7 @@
 
     <!-- TAB 2: STOCKS -->
     <div class="panel" data-panel="stocks">
+      <button class="back-btn" data-back>← 대시보드</button>
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">🇺🇸 미국 마감 지수 &amp; 매크로</h2>
@@ -1163,14 +1303,17 @@
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">🧮 포트폴리오 편중도</h2>
-          <span class="section-meta">입력값은 이 기기에만 저장</span>
+          <button class="fold-btn" data-fold="pfBody" aria-expanded="false">입력 ▾</button>
         </div>
-        <div id="pfRows"></div>
-        <div class="pf-tools">
-          <button class="btn-ghost" id="pfAddRow">+ 종목 추가</button>
-          <label class="pf-cash">현금(만원) <input id="pfCash" type="number" inputmode="numeric" step="1" placeholder="0"></label>
+        <div class="fold-sum" id="pfSum">종목명·평가금액을 입력하면 종목 비중과 최대 편중을 계산합니다.</div>
+        <div class="fold-body is-hidden" id="pfBody">
+          <div id="pfRows"></div>
+          <div class="pf-tools">
+            <button class="btn-ghost" id="pfAddRow">+ 종목 추가</button>
+            <label class="pf-cash">현금(만원) <input id="pfCash" type="number" inputmode="numeric" step="1" placeholder="0"></label>
+          </div>
+          <div id="pfResult"></div>
         </div>
-        <div id="pfResult"></div>
       </section>
 
       <section class="section">
@@ -1187,40 +1330,43 @@
 
     <!-- TAB 3: REAL ESTATE -->
     <div class="panel" data-panel="realestate">
+      <button class="back-btn" data-back>← 대시보드</button>
       <div class="dday-bar is-hidden" id="ddayBar"></div>
 
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">🎯 내 조건 판정</h2>
-          <span class="section-meta">입력값은 이 기기에만 저장</span>
+          <button class="fold-btn" data-fold="condBody" aria-expanded="false">입력 ▾</button>
         </div>
-        <div class="cond-grid">
-          <label>나이
-            <input id="condAge" type="number" inputmode="numeric" min="0" max="120" placeholder="예: 30">
-          </label>
-          <label>예산(억)
-            <input id="condBudget" type="number" inputmode="decimal" step="0.1" min="0" placeholder="예: 6">
-          </label>
-          <label>무주택 여부
-            <select id="condHomeless">
-              <option value="">선택 안 함</option>
-              <option value="1">무주택</option>
-              <option value="0">유주택</option>
-            </select>
-          </label>
-          <label>청약통장
-            <select id="condAccount">
-              <option value="">선택 안 함</option>
-              <option value="1">있음</option>
-              <option value="0">없음</option>
-            </select>
-          </label>
-          <label class="wide">관심 지역 (쉼표로 구분)
-            <input id="condRegions" type="text" placeholder="예: 서울 관악, 구로, 영등포">
-          </label>
+        <div class="fold-sum" id="condSummary">조건을 입력하면 공고마다 <b>부합 / 확인 필요 / 조건 초과</b> 판정이 붙습니다.</div>
+        <div class="fold-body is-hidden" id="condBody">
+          <div class="cond-grid">
+            <label>나이
+              <input id="condAge" type="number" inputmode="numeric" min="0" max="120" placeholder="예: 30">
+            </label>
+            <label>예산(억)
+              <input id="condBudget" type="number" inputmode="decimal" step="0.1" min="0" placeholder="예: 6">
+            </label>
+            <label>무주택 여부
+              <select id="condHomeless">
+                <option value="">선택 안 함</option>
+                <option value="1">무주택</option>
+                <option value="0">유주택</option>
+              </select>
+            </label>
+            <label>청약통장
+              <select id="condAccount">
+                <option value="">선택 안 함</option>
+                <option value="1">있음</option>
+                <option value="0">없음</option>
+              </select>
+            </label>
+            <label class="wide">관심 지역 (쉼표로 구분)
+              <input id="condRegions" type="text" placeholder="예: 서울 관악, 구로, 영등포">
+            </label>
+          </div>
+          <div class="cond-hint">입력값은 이 기기에만 저장됩니다. 최종 자격은 공고문 원문으로 확인하세요.</div>
         </div>
-        <div class="cond-summary" id="condSummary"></div>
-        <div class="cond-hint">입력한 값으로 각 공고에 부합 / 확인 필요 / 조건 초과를 매깁니다. 최종 자격은 공고문 원문으로 확인하세요.</div>
       </section>
 
       <section class="section">
@@ -1271,6 +1417,7 @@
 
     <!-- TAB 4: MONITORING -->
     <div class="panel" data-panel="monitoring">
+      <button class="back-btn" data-back>← 대시보드</button>
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">🛠️ 엔지니어링 모니터링</h2>
@@ -1536,6 +1683,7 @@ function renderAll() {
   renderMonitoring();
   renderFeed("stocks");
   renderFeed("re");
+  renderDashboard();
   initTabs();
   initSwipe();
 }
@@ -1630,7 +1778,7 @@ function watchCard(it) {
   const bears = Array.isArray(it.bears) ? it.bears : [];
   const extra = Array.isArray(it.extra) ? it.extra : [];
   const dirCls = it.dir === "up" ? "up" : (it.dir === "down" ? "down" : "");
-  const first = f.slice(0, 3), rest = f.slice(3);
+  const first = f.slice(0, 2), rest = f.slice(2);
   const frow = (x) => `
     <div class="frow">
       <span class="fl">${esc(x.label || "")}${x.period ? `<span class="basis">${esc(x.period)}</span>` : ""}${x.basis ? `<span class="basis">${esc(x.basis)}</span>` : ""}</span>
@@ -1653,11 +1801,11 @@ function watchCard(it) {
     ${first.length ? first.map(frow).join("") : `<div class="wmeta">확인 안 됨</div>`}
     ${rest.length ? `<div class="wmore is-hidden">${rest.map(frow).join("")}</div><button class="btn-ghost wmore-btn" data-act="more">+ ${rest.length}개 더 보기</button>` : ""}
     <div class="wsec-title">최근 뉴스</div>
-    ${news.length ? news.map(n => `
+    ${news.length ? news.slice(0, 2).map(n => `
       <div class="wnews">
         ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title || "")}</a>` : esc(n.title || "")}
         <div class="wmeta">${esc(n.source || "출처 미확인")}${n.as_of ? " · " + esc(n.as_of) : ""}</div>
-      </div>`).join("") : `<div class="wmeta">확인 안 됨</div>`}
+      </div>`).join("") + (news.length > 2 ? `<div class="wmeta">외 ${news.length - 2}건</div>` : "") : `<div class="wmeta">확인 안 됨</div>`}
     <div class="bears">
       <h4>매수 검토용 반대 이유</h4>
       <ol>${bears.length ? bears.map(b => `<li>${esc(b)}</li>`).join("") : `<li>확인 안 됨</li>`}</ol>
@@ -1710,6 +1858,22 @@ function getPortfolio() {
 }
 function savePortfolio(p) { lsSet("briefing_portfolio", JSON.stringify(p)); }
 
+function pfSummaryText() {
+  const p = getPortfolio();
+  const rows = p.rows.filter(r => num(r.value) > 0);
+  const cash = num(p.cash);
+  const total = rows.reduce((a, r) => a + num(r.value), 0) + cash;
+  if (!total) return "종목명·평가금액을 입력하면 비중과 최대 편중을 계산합니다.";
+  const max = rows.reduce((a, r) => Math.max(a, num(r.value)), 0);
+  const cashPct = (cash / total) * 100;
+  const maxPct = (max / total) * 100;
+  return `${rows.length}종목 · 현금 ${cashPct.toFixed(0)}% · 최대 단일 <b>${maxPct.toFixed(0)}%</b>`;
+}
+function updatePfSum() {
+  const el = document.getElementById("pfSum");
+  if (el) el.innerHTML = pfSummaryText();
+}
+
 function renderPortfolio() {
   const p = getPortfolio();
   const rows = p.rows.length ? p.rows : [{ name: "", value: "" }];
@@ -1721,6 +1885,7 @@ function renderPortfolio() {
     </div>`).join("");
   document.getElementById("pfCash").value = p.cash == null ? "" : p.cash;
   recalcPortfolio();
+  updatePfSum();
 }
 
 function recalcPortfolio() {
@@ -1730,6 +1895,7 @@ function recalcPortfolio() {
   }));
   const cash = num(document.getElementById("pfCash").value);
   savePortfolio({ rows, cash });
+  updatePfSum();
 
   const box = document.getElementById("pfResult");
   const stockRows = rows.filter(r => r.value > 0);
@@ -1926,7 +2092,10 @@ function renderSubs() {
     document.getElementById("badgeRe").textContent = "0";
     return;
   }
-  box.innerHTML = subs.map(subCard).join("");
+  const subExpanded = ssGet("subs_expand") === "1";
+  const shownSubs = subExpanded ? subs : subs.slice(0, 3);
+  box.innerHTML = shownSubs.map(subCard).join("") +
+    (subs.length > 3 ? `<button class="feed-more" data-act="expandSubs">${subExpanded ? "접기 ▴" : "전체 보기 (" + subs.length + "건) ▾"}</button>` : "");
   document.getElementById("badgeRe").textContent = subs.length;
   box.querySelectorAll('[data-act="toggle"]').forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1947,6 +2116,11 @@ function renderSubs() {
       renderDday();
       renderCalendar();
     });
+  });
+  const expandBtn = box.querySelector('[data-act="expandSubs"]');
+  if (expandBtn) expandBtn.addEventListener("click", () => {
+    ssSet("subs_expand", subExpanded ? "0" : "1");
+    renderSubs();
   });
 }
 
@@ -2153,6 +2327,56 @@ function renderRealestate() {
   renderListings();
 }
 
+/* ---------- 메인 대시보드 ---------- */
+function setDash(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+function renderDashboard() {
+  const m = (D.morning && typeof D.morning === "object") ? D.morning : {};
+  const sched = Array.isArray(m.schedule) ? m.schedule : [];
+  const first = sched.find(s => /^\d{1,2}:\d{2}$/.test(String(s.time || ""))) || sched[0];
+  const tasks = Array.isArray(m.tasks) ? m.tasks : [];
+  const done = tasks.filter(t => lsGet("task_done_" + String(t.id || hashStr(t.title || ""))) === "1").length;
+  const w = (Array.isArray(m.weather) && m.weather[0]) || null;
+  setDash("dashMorningMain", first
+    ? `<span class="dt">${esc(first.time || "")}</span> ${esc(first.name || first.title || "")}`
+    : "오늘 등록된 일정 없음");
+  setDash("dashMorningSub", [
+    w ? `${esc(w.loc)} ${esc(w.temp)} ${esc(w.rain)}` : "",
+    `챙길 일 ${done}/${tasks.length}`
+  ].filter(Boolean).join(" · "));
+
+  const mk = (D.market && typeof D.market === "object") ? D.market : {};
+  const idx = (Array.isArray(mk.indices) ? mk.indices : []).slice(0, 2);
+  setDash("dashStockMain", idx.length
+    ? idx.map(i => `${esc(i.name)} <span class="${i.dir === "down" ? "down" : "up"}">${esc(i.chg)}</span>`).join(" · ")
+    : "지수 데이터 없음");
+  const fm = feedMeta("stocks");
+  setDash("dashStockSub", `속보 ${fm.total}건 · 안 읽음 ${fm.unread} · 관심 종목 ${WATCH().items.length}`);
+
+  const subs = SUBS();
+  const dd = subs.map(s => ddayOf(subEvents(s))).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
+  setDash("dashReMain", subs.length
+    ? `청약 ${subs.length}건${dd ? ` · <b>${esc(dd.label)}</b> ${esc(dd.name)}` : ""}`
+    : "신규 공고 없음");
+  const L = LISTINGS().length;
+  let condBit = "";
+  if (getCond().any) {
+    let ok = 0;
+    subs.forEach(s => { const j = judgeSub(s); if (j && j.level === "부합") ok++; });
+    condBit = ` · 내 조건 부합 ${ok}`;
+  }
+  setDash("dashReSub", `서울 6억 매매 후보 ${L ? L + "건" : "수집 전"} · 관심 공고 ${subs.filter(isFav).length}${condBit}`);
+
+  const mon = (D.monitoring && typeof D.monitoring === "object") ? D.monitoring : {};
+  const items = Array.isArray(mon.items) ? mon.items : [];
+  const warn = items.filter(i => i.badgeType === "warn").length;
+  setDash("dashMonMain", items.length ? (warn ? `확인 필요 ${warn}건` : "이상 없음") : "점검 데이터 없음");
+  setDash("dashMonSub", `${esc(mon.meta || "기준 시각 미기록")} · 점검 항목 ${items.length}개`);
+}
+
 /* ---------- 모니터링 ---------- */
 function renderMonitoring() {
   const mon = (D.monitoring && typeof D.monitoring === "object") ? D.monitoring : {};
@@ -2342,17 +2566,24 @@ function renderFeed(key) {
   else if (filter === "저장됨") items = all.filter(it => isSaved(it.id));
   else if (filter === "내 키워드") items = kws.length ? all.filter(it => kws.some(k => it.text.toLowerCase().includes(k.toLowerCase()))) : [];
 
+  const expanded = ssGet("feed_expand_" + key) === "1";
+  const kwOpen = ssGet("kw_open_" + key) === "1";
+  const meta = feedMeta(key);
+  const shown = expanded ? items : items.slice(0, 3);
+
   box.innerHTML = `
     <div class="chip-row" data-noswipe>
-      ${cfg.chips.map(c => `<button class="chip ${c === filter ? "on" : ""}" data-chip="${esc(c)}">${esc(c)}${c === "저장됨" && feedMeta(key).saved ? `<span class="n">${feedMeta(key).saved}</span>` : ""}</button>`).join("")}
+      ${cfg.chips.map(c => `<button class="chip ${c === filter ? "on" : ""}" data-chip="${esc(c)}">${esc(c)}${c === "저장됨" && meta.saved ? `<span class="n">${meta.saved}</span>` : ""}</button>`).join("")}
+      <button class="chip ${kwOpen ? "on" : ""}" data-act="kwtoggle">🏷 키워드${kws.length ? ` <span class="n">${kws.length}</span>` : ""}</button>
       <button class="chip" data-act="allread">모두 읽음</button>
     </div>
-    <div class="kw-box">
+    <div class="kw-box ${kwOpen ? "" : "is-hidden"}">
       ${kws.map(k => `<span class="kw-chip">${esc(k)}<button data-kwdel="${esc(k)}" aria-label="키워드 삭제">×</button></span>`).join("")}
-      <input class="kw-input" data-kwinput="${key}" placeholder="내 키워드 추가 (종목·단지명)" value="">
+      <input class="kw-input" data-kwinput="${key}" placeholder="종목·단지명 입력" value="">
       <button class="btn-ghost" data-kwadd="${key}">추가</button>
     </div>
-    <ul class="feed-list"></ul>`;
+    <ul class="feed-list"></ul>
+    ${items.length > 3 ? `<button class="feed-more" data-act="expand">${expanded ? "접기 ▴" : "전체 보기 (" + items.length + "건) ▾"}</button>` : ""}`;
 
   const ul = box.querySelector(".feed-list");
   if (!items.length) {
@@ -2361,7 +2592,7 @@ function renderFeed(key) {
       : (filter === "내 키워드" ? (kws.length ? "등록한 키워드가 포함된 기사가 없습니다." : "키워드를 먼저 등록하세요. 등록한 종목명·단지명이 기사에서 강조됩니다.") : "표시할 속보가 없습니다.");
     ul.innerHTML = `<li class="feed-empty">${esc(msg)}</li>`;
   } else {
-    ul.innerHTML = items.map(it => {
+    ul.innerHTML = shown.map(it => {
       const unread = !isRead(it.id);
       const saved = isSaved(it.id);
       const metaBits = [];
@@ -2387,6 +2618,15 @@ function renderFeed(key) {
       ssSet("feed_filter_" + key, btn.getAttribute("data-chip"));
       renderFeed(key);
     });
+  });
+  box.querySelector('[data-act="kwtoggle"]').addEventListener("click", () => {
+    ssSet("kw_open_" + key, kwOpen ? "0" : "1");
+    renderFeed(key);
+  });
+  const moreBtn = box.querySelector('[data-act="expand"]');
+  if (moreBtn) moreBtn.addEventListener("click", () => {
+    ssSet("feed_expand_" + key, expanded ? "0" : "1");
+    renderFeed(key);
   });
   box.querySelector('[data-act="allread"]').addEventListener("click", () => {
     all.forEach(it => lsSet("news_read_" + it.id, "1"));
@@ -2420,15 +2660,23 @@ function setupCarousel(root) {
   const prev = root.querySelector('[data-car="prev"]');
   const next = root.querySelector('[data-car="next"]');
   if (!track) return;
+  let dots = root.querySelector(".car-dots");
+  if (!dots) {
+    dots = document.createElement("div");
+    dots.className = "car-dots";
+    track.insertAdjacentElement("afterend", dots);
+  }
+  const total = track.children.length;
+  dots.innerHTML = total <= 10 ? Array.from({ length: total }, () => '<i class="car-dot-i"></i>').join("") : "";
   const step = () => Math.max(track.clientWidth * 0.82, 180);
   if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
   if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
   const upd = () => {
-    if (!count) return;
     const n = track.children.length;
-    if (!n) { count.textContent = ""; return; }
+    if (!n) { if (count) count.textContent = ""; return; }
     const i = Math.min(n, Math.max(1, Math.round(track.scrollLeft / step()) + 1));
-    count.textContent = i + " / " + n;
+    if (count) count.textContent = i + " / " + n;
+    dots.querySelectorAll(".car-dot-i").forEach((d, k) => d.classList.toggle("on", k === i - 1));
   };
   track.addEventListener("scroll", upd, { passive: true });
   window.addEventListener("resize", upd);
@@ -2455,6 +2703,18 @@ function initTabs() {
     ssSet("active_tab", tabName);
   };
   tabBtns.forEach(btn => btn.addEventListener("click", () => window.setTab(btn.dataset.tab)));
+  document.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) {
+      window.setTab(go.getAttribute("data-go"));
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+      return;
+    }
+    if (e.target.closest("[data-back]")) {
+      window.setTab("dashboard");
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+    }
+  });
   const saved = ssGet("active_tab");
   if (saved && order.includes(saved)) window.setTab(saved);
 }
@@ -2532,6 +2792,29 @@ function bindPortfolio() {
   document.getElementById("pfCash").addEventListener("input", recalcPortfolio);
 }
 
+/* ---------- 접기/펼치기 ---------- */
+let foldsInited = false;
+function initFolds() {
+  if (foldsInited) return;
+  foldsInited = true;
+  document.querySelectorAll("[data-fold]").forEach(btn => {
+    const id = btn.getAttribute("data-fold");
+    const body = document.getElementById(id);
+    if (!body) return;
+    const open = ssGet("fold_" + id) === "1";
+    body.classList.toggle("is-hidden", !open);
+    btn.textContent = open ? "접기 ▴" : "입력 ▾";
+    btn.setAttribute("aria-expanded", String(open));
+    btn.addEventListener("click", () => {
+      const isHidden = body.classList.toggle("is-hidden");
+      const isOpen = !isHidden;
+      btn.textContent = isOpen ? "접기 ▴" : "입력 ▾";
+      btn.setAttribute("aria-expanded", String(isOpen));
+      ssSet("fold_" + id, isOpen ? "1" : "0");
+    });
+  });
+}
+
 /* ---------- 시작 ---------- */
 async function boot() {
   const data = await loadDataSource();
@@ -2547,6 +2830,7 @@ async function boot() {
   bindCond("condBudget", "cond_budget", "input");
   bindCond("condRegions", "cond_regions", "input");
   bindPortfolio();
+  initFolds();
   renderAll();
 }
 
