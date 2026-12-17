@@ -1742,16 +1742,13 @@ function WATCH() {
 /* ---------- 렌더 진입 ---------- */
 function renderAll() {
   NEWS_CACHE = null;
-  renderMasthead();
-  renderTasks();
-  renderMarket();
-  renderWatchlist();
-  renderPortfolio();
-  renderRealestate();
-  renderMonitoring();
-  renderFeed("stocks");
-  renderFeed("re");
-  renderDashboard();
+  [
+    renderMasthead, renderTasks, renderMarket, renderWatchlist, renderPortfolio,
+    renderRealestate, renderMonitoring,
+    () => renderFeed("stocks"), () => renderFeed("re"), renderDashboard
+  ].forEach(fn => {
+    try { fn(); } catch (e) { console.warn("[briefing] render failed:", e); }
+  });
   initTabs();
   initSwipe();
 }
@@ -1828,7 +1825,8 @@ function renderTasks() {
 /* ---------- 주식 ---------- */
 function renderMarket() {
   const mk = (D.market && typeof D.market === "object") ? D.market : {};
-  document.getElementById("marketMeta").textContent = mk.meta || "";
+  const metaEl = document.getElementById("marketMeta");
+  if (metaEl) metaEl.textContent = mk.meta || "";
   const indices = Array.isArray(mk.indices) ? mk.indices : [];
   document.getElementById("indicesGrid").innerHTML = indices.map(idx => `
     <div class="index-card">
