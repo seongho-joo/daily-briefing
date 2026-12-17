@@ -1125,6 +1125,41 @@
     .tab-btn[data-tab="dashboard"] { display: none !important; }
   }
 
+  /* 하위 탭 */
+  .sub-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    margin-bottom: 10px;
+    min-width: 0;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sub-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sub-btn.on .tab-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
+  .subpanel { display: none; }
+  .subpanel.on { display: block; }
+  @media (min-width: 900px) {
+    .sub-tabs { display: none; }
+    .subpanel { display: block !important; }
+  }
+
   /* Unlock screen (encrypted build) */
   .unlock {
     position: fixed;
@@ -1217,32 +1252,31 @@
 
   <nav class="tabs" id="tabsNav">
     <button class="tab-btn active" data-tab="dashboard">🏠 대시보드</button>
-    <button class="tab-btn" data-tab="morning">☀️ 아침 <span class="tab-badge" id="badgeMorning"></span></button>
+    <button class="tab-btn" data-tab="day">☀️ 아침·모니터링</button>
     <button class="tab-btn" data-tab="stocks">📈 주식 <span class="tab-badge" id="badgeStocks"></span></button>
-    <button class="tab-btn" data-tab="realestate">🏠 부동산·청약 <span class="tab-badge" id="badgeRe"></span></button>
-    <button class="tab-btn" data-tab="monitoring">🛠️ 모니터링 <span class="tab-badge" id="badgeMon"></span></button>
+    <button class="tab-btn" data-tab="re">🏠 부동산·청약 <span class="tab-badge" id="badgeRe"></span></button>
   </nav>
 
   <div class="grid-desktop">
     <!-- TAB 0: DASHBOARD -->
     <div class="panel active" data-panel="dashboard">
       <div class="dash">
-        <button class="dash-card" data-go="morning">
+        <button class="dash-card" data-go="day" data-sub="schedule">
           <div class="dash-top"><span class="dash-kicker">오늘 · 날씨</span><span class="dash-go">상세 →</span></div>
           <div class="dash-main" id="dashMorningMain">-</div>
           <div class="dash-sub" id="dashMorningSub">-</div>
         </button>
-        <button class="dash-card" data-go="stocks">
+        <button class="dash-card" data-go="stocks" data-sub="news">
           <div class="dash-top"><span class="dash-kicker">주식 · 속보</span><span class="dash-go">상세 →</span></div>
           <div class="dash-main" id="dashStockMain">-</div>
           <div class="dash-sub" id="dashStockSub">-</div>
         </button>
-        <button class="dash-card" data-go="realestate">
+        <button class="dash-card" data-go="re" data-sub="calendar">
           <div class="dash-top"><span class="dash-kicker">청약 · 서울 6억 매매</span><span class="dash-go">상세 →</span></div>
           <div class="dash-main" id="dashReMain">-</div>
           <div class="dash-sub" id="dashReSub">-</div>
         </button>
-        <button class="dash-card" data-go="monitoring">
+        <button class="dash-card" data-go="day" data-sub="mon">
           <div class="dash-top"><span class="dash-kicker">회사 모니터링</span><span class="dash-go">상세 →</span></div>
           <div class="dash-main" id="dashMonMain">-</div>
           <div class="dash-sub" id="dashMonSub">-</div>
@@ -1250,184 +1284,218 @@
       </div>
     </div>
 
-    <!-- TAB 1: MORNING -->
-    <div class="panel" data-panel="morning">
+    <!-- TAB 1: DAY (아침·모니터링) -->
+    <div class="panel" data-panel="day">
       <button class="back-btn" data-back>← 대시보드</button>
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">📅 오늘 일정</h2>
-          <span class="section-meta">primary 캘린더</span>
-        </div>
-        <div id="scheduleList"></div>
-      </section>
+      <div class="sub-tabs">
+        <button class="sub-btn on" data-sub="schedule">일정·날씨</button>
+        <button class="sub-btn" data-sub="mon">모니터링·슬랙 <span class="tab-badge" id="badgeMon"></span></button>
+      </div>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">✅ 오늘 챙길 일</h2>
-          <span class="section-meta" id="taskProgress"></span>
-        </div>
-        <div id="taskList"></div>
-        <div class="actions-bar">
-          <a href="prompt:오늘의 브리핑 미니앱에서 체크한 항목 확인하고 미팅 전 준비할 거 정리해 줘" class="action-btn">💬 까미에게 일정·미팅 정리 맡기기</a>
-        </div>
-      </section>
+      <div class="subpanel on" data-subpanel="schedule">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">📅 오늘 일정</h2>
+            <span class="section-meta" id="badgeMorning"></span>
+          </div>
+          <div id="scheduleList"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">✅ 오늘 챙길 일</h2>
+            <span class="section-meta" id="taskProgress"></span>
+          </div>
+          <div id="taskList"></div>
+          <div class="actions-bar">
+            <a href="prompt:오늘의 브리핑 미니앱에서 체크한 항목 확인하고 미팅 전 준비할 거 정리해 줘" class="action-btn">💬 까미에게 일정·미팅 정리 맡기기</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="subpanel" data-subpanel="mon">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">🛠️ 엔지니어링 모니터링</h2>
+            <span class="section-meta" id="monMeta"></span>
+          </div>
+          <div id="monList"></div>
+          <div class="actions-bar">
+            <a href="prompt:오늘의 브리핑 미니앱 모니터링 탭에 있는 알람 중 지금 슬랙 최신 상태 다시 확인해 줘" class="action-btn">🔄 슬랙 최신 알람 다시 확인</a>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- TAB 2: STOCKS -->
     <div class="panel" data-panel="stocks">
       <button class="back-btn" data-back>← 대시보드</button>
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">🇺🇸 미국 마감 지수 &amp; 매크로</h2>
-          <span class="section-meta" id="marketMeta"></span>
-        </div>
-        <div class="indices-grid" id="indicesGrid"></div>
-        <div id="macroSummary" style="font-size:13px; color:var(--ink-sub); line-height:1.55;"></div>
-        <div class="heatmap-wrap" id="heatmapWrap">
-          <img src="sp500-heatmap.png" alt="S&P 500 섹터 히트맵">
-          <div class="heatmap-cap">
-            <span>S&amp;P 500 섹터 히트맵 (Finviz)</span>
-            <span>탭하여 확대 ↗</span>
+      <div class="sub-tabs">
+        <button class="sub-btn on" data-sub="news">속보·뉴스</button>
+        <button class="sub-btn" data-sub="watch">관심 종목</button>
+        <button class="sub-btn" data-sub="pf">포트폴리오</button>
+      </div>
+
+      <div class="subpanel on" data-subpanel="news">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">🇺🇸 미국 마감 지수 &amp; 매크로</h2>
+            <button class="fold-btn" data-fold="marketBody" aria-expanded="false">지수·히트맵 ▾</button>
           </div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">⭐ 관심 종목</h2>
-          <span class="section-meta" id="watchMeta"></span>
-        </div>
-        <div id="watchWrap"></div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">🧮 포트폴리오 편중도</h2>
-          <button class="fold-btn" data-fold="pfBody" aria-expanded="false">입력 ▾</button>
-        </div>
-        <div class="fold-sum" id="pfSum">종목명·평가금액을 입력하면 종목 비중과 최대 편중을 계산합니다.</div>
-        <div class="fold-body is-hidden" id="pfBody">
-          <div id="pfRows"></div>
-          <div class="pf-tools">
-            <button class="btn-ghost" id="pfAddRow">+ 종목 추가</button>
-            <label class="pf-cash">현금(만원) <input id="pfCash" type="number" inputmode="numeric" step="1" placeholder="0"></label>
+          <div class="fold-sum" id="marketSum">-</div>
+          <div class="fold-body is-hidden" id="marketBody">
+            <div class="indices-grid" id="indicesGrid"></div>
+            <div id="macroSummary" style="font-size:13px; color:var(--ink-sub); line-height:1.55;"></div>
+            <div class="heatmap-wrap" id="heatmapWrap">
+              <img src="sp500-heatmap.png" alt="S&P 500 섹터 히트맵">
+              <div class="heatmap-cap">
+                <span>S&amp;P 500 섹터 히트맵 (Finviz)</span>
+                <span>탭하여 확대 ↗</span>
+              </div>
+            </div>
           </div>
-          <div id="pfResult"></div>
-        </div>
-      </section>
+        </section>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">⚡ 속보 · 뉴스</h2>
-          <span class="section-meta" id="feedStocksMeta"></span>
-        </div>
-        <div id="feedStocks" class="feed"></div>
-        <div class="actions-bar">
-          <a href="prompt:오늘의 브리핑 미니앱 주식 탭 최신 속보 기준으로 종목별 추가 확인해 줘" class="action-btn">🔍 특정 종목 더 파보기</a>
-        </div>
-      </section>
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">⚡ 속보 · 뉴스</h2>
+            <span class="section-meta" id="feedStocksMeta"></span>
+          </div>
+          <div id="feedStocks" class="feed"></div>
+          <div class="actions-bar">
+            <a href="prompt:오늘의 브리핑 미니앱 주식 탭 최신 속보 기준으로 종목별 추가 확인해 줘" class="action-btn">🔍 특정 종목 더 파보기</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="subpanel" data-subpanel="watch">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">⭐ 관심 종목</h2>
+            <span class="section-meta" id="watchMeta"></span>
+          </div>
+          <div id="watchWrap"></div>
+        </section>
+      </div>
+
+      <div class="subpanel" data-subpanel="pf">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">🧮 포트폴리오 편중도</h2>
+            <button class="fold-btn" data-fold="pfBody" aria-expanded="false">입력 ▾</button>
+          </div>
+          <div class="fold-sum" id="pfSum">종목명·평가금액을 입력하면 비중과 최대 편중을 계산합니다.</div>
+          <div class="fold-body is-hidden" id="pfBody">
+            <div id="pfRows"></div>
+            <div class="pf-tools">
+              <button class="btn-ghost" id="pfAddRow">+ 종목 추가</button>
+              <label class="pf-cash">현금(만원) <input id="pfCash" type="number" inputmode="numeric" step="1" placeholder="0"></label>
+            </div>
+            <div id="pfResult"></div>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- TAB 3: REAL ESTATE -->
-    <div class="panel" data-panel="realestate">
+    <div class="panel" data-panel="re">
       <button class="back-btn" data-back>← 대시보드</button>
       <div class="dday-bar is-hidden" id="ddayBar"></div>
+      <div class="sub-tabs">
+        <button class="sub-btn on" data-sub="calendar">캘린더</button>
+        <button class="sub-btn" data-sub="subs">청약 공고</button>
+        <button class="sub-btn" data-sub="listings">서울 6억 매물</button>
+        <button class="sub-btn" data-sub="news">부동산 뉴스</button>
+      </div>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">🎯 내 조건 판정</h2>
-          <button class="fold-btn" data-fold="condBody" aria-expanded="false">입력 ▾</button>
-        </div>
-        <div class="fold-sum" id="condSummary">조건을 입력하면 공고마다 <b>부합 / 확인 필요 / 조건 초과</b> 판정이 붙습니다.</div>
-        <div class="fold-body is-hidden" id="condBody">
-          <div class="cond-grid">
-            <label>나이
-              <input id="condAge" type="number" inputmode="numeric" min="0" max="120" placeholder="예: 30">
-            </label>
-            <label>예산(억)
-              <input id="condBudget" type="number" inputmode="decimal" step="0.1" min="0" placeholder="예: 6">
-            </label>
-            <label>무주택 여부
-              <select id="condHomeless">
-                <option value="">선택 안 함</option>
-                <option value="1">무주택</option>
-                <option value="0">유주택</option>
-              </select>
-            </label>
-            <label>청약통장
-              <select id="condAccount">
-                <option value="">선택 안 함</option>
-                <option value="1">있음</option>
-                <option value="0">없음</option>
-              </select>
-            </label>
-            <label class="wide">관심 지역 (쉼표로 구분)
-              <input id="condRegions" type="text" placeholder="예: 서울 관악, 구로, 영등포">
-            </label>
+      <div class="subpanel on" data-subpanel="calendar">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">📅 청약 캘린더</h2>
+            <span class="section-meta" id="calMeta"></span>
           </div>
-          <div class="cond-hint">입력값은 이 기기에만 저장됩니다. 최종 자격은 공고문 원문으로 확인하세요.</div>
-        </div>
-      </section>
+          <div class="cal-head">
+            <button class="cal-nav" id="calPrev" aria-label="이전 달">◀</button>
+            <div class="cal-title" id="calTitle"></div>
+            <button class="cal-nav" id="calNext" aria-label="다음 달">▶</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><i class="cal-dot open"></i> 접수 시작</span>
+            <span><i class="cal-dot close"></i> 접수 마감</span>
+            <span><i class="cal-dot announce"></i> 당첨 발표</span>
+          </div>
+          <div class="cal-detail" id="calDetail"></div>
+        </section>
+      </div>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">🏢 신규 청약·잔여세대</h2>
-          <span class="section-meta">서울·인천·경기(허용)</span>
-        </div>
-        <div id="reSubsList"></div>
-      </section>
+      <div class="subpanel" data-subpanel="subs">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">🎯 내 조건 판정</h2>
+            <button class="fold-btn" data-fold="condBody" aria-expanded="false">입력 ▾</button>
+          </div>
+          <div class="fold-sum" id="condSummary">조건을 입력하면 공고마다 <b>부합 / 확인 필요 / 조건 초과</b> 판정이 붙습니다.</div>
+          <div class="fold-body is-hidden" id="condBody">
+            <div class="cond-grid">
+              <label>나이
+                <input id="condAge" type="number" inputmode="numeric" min="0" max="120" placeholder="예: 30">
+              </label>
+              <label>예산(억)
+                <input id="condBudget" type="number" inputmode="decimal" step="0.1" min="0" placeholder="예: 6">
+              </label>
+              <label>무주택 여부
+                <select id="condHomeless">
+                  <option value="">선택 안 함</option>
+                  <option value="1">무주택</option>
+                  <option value="0">유주택</option>
+                </select>
+              </label>
+              <label>청약통장
+                <select id="condAccount">
+                  <option value="">선택 안 함</option>
+                  <option value="1">있음</option>
+                  <option value="0">없음</option>
+                </select>
+              </label>
+              <label class="wide">관심 지역 (쉼표로 구분)
+                <input id="condRegions" type="text" placeholder="예: 서울 관악, 구로, 영등포">
+              </label>
+            </div>
+            <div class="cond-hint">입력값은 이 기기에만 저장됩니다. 최종 자격은 공고문 원문으로 확인하세요.</div>
+          </div>
+        </section>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">📅 청약 캘린더</h2>
-          <span class="section-meta" id="calMeta"></span>
-        </div>
-        <div class="cal-head">
-          <button class="cal-nav" id="calPrev" aria-label="이전 달">◀</button>
-          <div class="cal-title" id="calTitle"></div>
-          <button class="cal-nav" id="calNext" aria-label="다음 달">▶</button>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-legend">
-          <span><i class="cal-dot open"></i> 접수 시작</span>
-          <span><i class="cal-dot close"></i> 접수 마감</span>
-          <span><i class="cal-dot announce"></i> 당첨 발표</span>
-        </div>
-        <div class="cal-detail" id="calDetail"></div>
-      </section>
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">🏢 신규 청약·잔여세대</h2>
+            <span class="section-meta">서울·인천·경기(허용)</span>
+          </div>
+          <div id="reSubsList"></div>
+        </section>
+      </div>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">🏠 서울 6억 이내 매매 후보
-            <span class="section-sub">방 2개+ · 평지·역세권</span>
-          </h2>
-          <span class="section-meta" id="listingMeta"></span>
-        </div>
-        <div id="listingWrap"></div>
-      </section>
+      <div class="subpanel" data-subpanel="listings">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">🏠 서울 6억 이내 매매 후보
+              <span class="section-sub">방 2개+ · 평지·역세권</span>
+            </h2>
+            <span class="section-meta" id="listingMeta"></span>
+          </div>
+          <div id="listingWrap"></div>
+        </section>
+      </div>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">📰 부동산 속보</h2>
-          <span class="section-meta" id="feedReMeta"></span>
-        </div>
-        <div id="feedRe" class="feed"></div>
-      </section>
-    </div>
-
-    <!-- TAB 4: MONITORING -->
-    <div class="panel" data-panel="monitoring">
-      <button class="back-btn" data-back>← 대시보드</button>
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">🛠️ 엔지니어링 모니터링</h2>
-          <span class="section-meta" id="monMeta"></span>
-        </div>
-        <div id="monList"></div>
-        <div class="actions-bar">
-          <a href="prompt:오늘의 브리핑 미니앱 모니터링 탭에 있는 알람 중 지금 슬랙 최신 상태 다시 확인해 줘" class="action-btn">🔄 슬랙 최신 알람 다시 확인</a>
-        </div>
-      </section>
+      <div class="subpanel" data-subpanel="news">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">📰 부동산 속보</h2>
+            <span class="section-meta" id="feedReMeta"></span>
+          </div>
+          <div id="feedRe" class="feed"></div>
+        </section>
+      </div>
     </div>
   </div>
 </div>
@@ -1770,6 +1838,9 @@ function renderMarket() {
     </div>
   `).join("");
   document.getElementById("macroSummary").innerHTML = mk.macro || "";
+  const idx = indices.slice(0, 2).map(i => `${i.name} ${i.chg}`).join(" · ");
+  const sum = document.getElementById("marketSum");
+  if (sum) sum.textContent = idx ? idx + (mk.meta ? " · " + mk.meta : "") : "지수 데이터 없음";
 }
 
 function watchCard(it) {
@@ -2388,8 +2459,8 @@ function renderMonitoring() {
       <div class="mon-desc">${esc(m.desc || "")}</div>
     </div>
   `).join("") : `<div class="empty-note">모니터링 데이터가 없습니다.</div>`;
-  document.getElementById("badgeMon").textContent = items.length;
-}
+  const bm = document.getElementById("badgeMon");
+  if (bm) bm.textContent = items.length;}
 
 /* ---------- 속보 피드 (주식·부동산 공통) ---------- */
 const FEED_CFG = {
@@ -2683,6 +2754,27 @@ function setupCarousel(root) {
   upd();
 }
 
+/* ---------- 하위 탭 ---------- */
+function subPanelOf(tab) { return document.querySelector('.panel[data-panel="' + tab + '"]'); }
+function setSub(tab, sub) {
+  const panel = subPanelOf(tab);
+  if (!panel) return;
+  const btns = Array.from(panel.querySelectorAll(".sub-btn"));
+  if (!btns.length) return;
+  if (!sub || !btns.some(b => b.getAttribute("data-sub") === sub)) sub = btns[0].getAttribute("data-sub");
+  btns.forEach(b => b.classList.toggle("on", b.getAttribute("data-sub") === sub));
+  panel.querySelectorAll(".subpanel").forEach(p => p.classList.toggle("on", p.getAttribute("data-subpanel") === sub));
+  ssSet("sub_" + tab, sub);
+}
+function restoreSub(tab) {
+  const panel = subPanelOf(tab);
+  if (!panel) return;
+  const btns = Array.from(panel.querySelectorAll(".sub-btn"));
+  if (!btns.length) return;
+  const saved = ssGet("sub_" + tab);
+  setSub(tab, saved || btns[0].getAttribute("data-sub"));
+}
+
 /* ---------- 탭 ---------- */
 let tabsInited = false;
 function initTabs() {
@@ -2701,12 +2793,22 @@ function initTabs() {
     });
     panels.forEach(p => p.classList.toggle("active", p.dataset.panel === tabName));
     ssSet("active_tab", tabName);
+    restoreSub(tabName);
   };
   tabBtns.forEach(btn => btn.addEventListener("click", () => window.setTab(btn.dataset.tab)));
+  document.querySelectorAll(".sub-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const panel = btn.closest(".panel");
+      if (panel) setSub(panel.getAttribute("data-panel"), btn.getAttribute("data-sub"));
+    });
+  });
   document.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]");
     if (go) {
-      window.setTab(go.getAttribute("data-go"));
+      const tab = go.getAttribute("data-go");
+      const sub = go.getAttribute("data-sub");
+      window.setTab(tab);
+      if (sub) setSub(tab, sub);
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
       return;
     }
@@ -2717,6 +2819,7 @@ function initTabs() {
   });
   const saved = ssGet("active_tab");
   if (saved && order.includes(saved)) window.setTab(saved);
+  ["day", "stocks", "re"].forEach(restoreSub);
 }
 
 let swipeInited = false;
@@ -2730,7 +2833,7 @@ function initSwipe() {
     ignore = true;
     if (window.innerWidth >= 900 || e.touches.length !== 1 || modal.classList.contains("open")) return;
     const t = e.target;
-    if (t && t.closest && t.closest('[data-noswipe], .hscroll, input, select, textarea, .tabs, .modal, .dday-bar')) return;
+    if (t && t.closest && t.closest('[data-noswipe], .hscroll, input, select, textarea, .tabs, .sub-tabs, .cal-grid, .modal, .dday-bar')) return;
     ignore = false;
     sx = e.touches[0].clientX;
     sy = e.touches[0].clientY;
