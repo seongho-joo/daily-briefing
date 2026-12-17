@@ -851,6 +851,15 @@ async function boot() {
   probePayload = await fetchEnc("briefing_morning");
   if (probePayload) {
     let key = await getCachedKey();
+    if (key) {
+      // 기억해 둔 키가 지금 암호문과 맞지 않으면 버리고 비밀번호를 다시 묻는다
+      try {
+        await decryptPayload(probePayload, key);
+      } catch (e) {
+        key = null;
+        try { localStorage.removeItem(KEY_CACHE); } catch (e2) {}
+      }
+    }
     if (!key) key = await askPassphrase();
     activeKey = key;
     const badge = document.getElementById("lockBadge");
