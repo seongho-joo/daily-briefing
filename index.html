@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>오늘의 브리핑</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<!-- GitHub Pages (PWA): full-screen home-screen app on iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 브리핑">
+<meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-sub: #EFECE6;
+    --ink: #18181B;
+    --ink-sub: #52525B;
+    --ink-muted: #71717A;
+    --border: #E2DFD7;
+    --accent: #1E3A5F;
+    --accent-soft: #EBF1F7;
+    --up: #15803D;
+    --up-bg: #DCFCE7;
+    --down: #B91C1C;
+    --down-bg: #FEE2E2;
+    --warn: #B45309;
+    --warn-bg: #FEF3C7;
+    --shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --font-serif: 'Hahmlet', 'Pretendard', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1115;
+      --surface: #171A21;
+      --surface-sub: #20242D;
+      --ink: #F4F4F5;
+      --ink-sub: #A1A1AA;
+      --ink-muted: #71717A;
+      --border: #272B36;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --up: #4ADE80;
+      --up-bg: rgba(74, 222, 128, 0.14);
+      --down: #F87171;
+      --down-bg: rgba(248, 113, 113, 0.14);
+      --warn: #FBBF24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    overflow-x: clip;
+  }
+
+  /* Masthead */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .masthead-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .masthead-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .masthead-updated {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .masthead-title {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 4px 0 10px;
+  }
+
+  /* Weather Strip */
+  .weather-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .weather-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .weather-pill .loc { font-weight: 700; }
+  .weather-pill .temp { font-family: var(--font-mono); font-weight: 600; }
+  .weather-pill .dust-good { color: var(--up); font-weight: 600; font-size: 11.5px; }
+  .weather-pill .dust-bad {
+    background: var(--down-bg);
+    color: var(--down);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+
+  /* Tabs (Mobile / Default) */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 16px;
+    padding-bottom: 2px;
+    min-width: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .tab-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--ink-sub);
+  }
+  .tab-btn.active .tab-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    .tab-btn.active .tab-badge {
+      background: rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  @media (min-width: 900px) {
+    .tabs { display: none; }
+    .grid-desktop {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .panel { display: block !important; min-width: 0; }
+  }
+
+  /* Section & Card */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .section-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    min-width: 0;
+  }
+
+  /* Schedule */
+  .sched-item {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .sched-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .sched-time {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    flex: 0 0 48px;
+  }
+  .sched-body { min-width: 0; flex: 1; }
+  .sched-name { font-weight: 600; font-size: 14px; }
+  .sched-note { font-size: 12.5px; color: var(--ink-sub); margin-top: 2px; }
+
+  /* Tasks */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 8px;
+    margin: 0 -8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.12s;
+    min-width: 0;
+  }
+  .task-item > div:last-child { min-width: 0; flex: 1; }
+  .task-item:active { background: var(--surface-sub); }
+  .task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--ink-muted);
+    flex: 0 0 20px;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: transparent;
+    transition: all 0.15s;
+  }
+  .task-item.done .task-check {
+    background: var(--up);
+    border-color: var(--up);
+    color: #fff;
+  }
+  .task-item.done .task-title {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .task-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .task-desc { font-size: 12.5px; color: var(--ink-sub); margin-top: 3px; }
+  .tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .tag-work { background: var(--accent-soft); color: var(--accent); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn); }
+  .tag-up { background: var(--up-bg); color: var(--up); }
+  .tag-down { background: var(--down-bg); color: var(--down); }
+
+  /* Indices Grid */
+  .indices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .index-card {
+    background: var(--surface-sub);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .index-name { font-size: 11.5px; font-weight: 600; color: var(--ink-sub); }
+  .index-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .index-chg {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  /* Heatmap */
+  .heatmap-wrap {
+    margin-top: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: zoom-in;
+    position: relative;
+  }
+  .heatmap-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .heatmap-cap {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding: 6px 10px;
+    background: var(--surface-sub);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Timeline News */
+  .news-group { margin-bottom: 14px; }
+  .news-group:last-child { margin-bottom: 0; }
+  .news-time {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .news-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .news-list li {
+    position: relative;
+    padding: 6px 0 6px 12px;
+    border-left: 2px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .news-list li strong { color: var(--ink); }
+
+  /* Real Estate / Subscription */
+  .re-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .re-card:last-child { margin-bottom: 0; }
+  .re-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .re-head > div { min-width: 0; flex: 1; }
+  .re-title { font-size: 14.5px; font-weight: 700; }
+  .re-loc { font-size: 12px; color: var(--ink-sub); margin-top: 2px; }
+  .re-price {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 8px 0 4px;
+  }
+  .re-sched { font-size: 12px; color: var(--ink-sub); margin-bottom: 8px; }
+  .score-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .score-chip {
+    text-align: center;
+    padding: 4px 2px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .score-O { background: var(--up-bg); color: var(--up); }
+  .score-T { background: var(--warn-bg); color: var(--warn); }
+  .score-X { background: var(--down-bg); color: var(--down); }
+  .re-details {
+    font-size: 12px;
+    color: var(--ink-sub);
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+    margin-top: 6px;
+    display: none;
+  }
+  .re-card.open .re-details { display: block; }
+  .re-toggle {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+
+  /* Monitoring */
+  .mon-row {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13.5px;
+  }
+  .mon-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .mon-title { font-weight: 700; margin-bottom: 2px; }
+  .mon-desc { font-size: 12.5px; color: var(--ink-sub); }
+
+  /* Action links */
+  .actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 7px 12px;
+    border-radius: 8px;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  /* Modal for Heatmap */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.86);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal img {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 8px;
+  }
+
+  /* Unlock screen (encrypted data) */
+  .unlock {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .unlock[hidden] { display: none; }
+  .unlock-card {
+    width: 100%;
+    max-width: 320px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 20px 22px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    text-align: center;
+  }
+  .unlock-icon { font-size: 30px; line-height: 1; }
+  .unlock-card h2 {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    margin: 10px 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .unlock-desc {
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+  .unlock-card input[type="password"] {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-sub);
+    color: var(--ink);
+    outline: none;
+  }
+  .unlock-card input[type="password"]:focus { border-color: var(--accent); }
+  .unlock-err {
+    min-height: 16px;
+    font-size: 11.5px;
+    color: var(--down);
+    margin: 6px 0 8px;
+  }
+  .unlock-card button {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+  }
+  .unlock-card button:disabled { opacity: 0.6; }
+  .unlock-remember {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="masthead-top">
+      <span class="masthead-kicker">DAILY BRIEFING EDITION</span>
+      <span class="masthead-updated"><span id="lockBadge" hidden>🔒 </span><span id="updatedAt"></span></span>
+    </div>
+    <h1 class="masthead-title" id="dateTitle"></h1>
+    <div class="weather-strip" id="weatherStrip"></div>
+  </header>
+
+  <nav class="tabs" id="tabsNav">
+    <button class="tab-btn active" data-tab="morning">☀️ 아침 <span class="tab-badge" id="badgeMorning"></span></button>
+    <button class="tab-btn" data-tab="stocks">📈 주식 <span class="tab-badge" id="badgeStocks"></span></button>
+    <button class="tab-btn" data-tab="realestate">🏠 부동산·청약 <span class="tab-badge" id="badgeRe"></span></button>
+    <button class="tab-btn" data-tab="monitoring">🛠️ 모니터링 <span class="tab-badge" id="badgeMon"></span></button>
+  </nav>
+
+  <div class="grid-desktop">
+    <!-- TAB 1: MORNING -->
+    <div class="panel active" data-panel="morning">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">📅 오늘 일정</h2>
+          <span class="section-meta">primary 캘린더</span>
+        </div>
+        <div id="scheduleList"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">✅ 오늘 챙길 일</h2>
+          <span class="section-meta" id="taskProgress"></span>
+        </div>
+        <div id="taskList"></div>
+        <div class="actions-bar">
+          <a href="prompt:오늘의 브리핑 미니앱에서 체크한 항목 확인하고 미팅 전 준비할 거 정리해 줘" class="action-btn">💬 까미에게 일정·미팅 정리 맡기기</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: STOCKS -->
+    <div class="panel" data-panel="stocks">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">🇺🇸 미국 마감 지수 &amp; 매크로</h2>
+          <span class="section-meta" id="marketMeta"></span>
+        </div>
+        <div class="indices-grid" id="indicesGrid"></div>
+        <div id="macroSummary" style="font-size:13px; color:var(--ink-sub); line-height:1.55;"></div>
+        <div class="heatmap-wrap" id="heatmapWrap">
+          <img src="sp500-heatmap.png" alt="S&P 500 섹터 히트맵">
+          <div class="heatmap-cap">
+            <span>S&amp;P 500 섹터 히트맵 (Finviz)</span>
+            <span>탭하여 확대 ↗</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">⚡ 시간대별 주식 속보</h2>
+          <span class="section-meta">5개 소스 통합</span>
+        </div>
+        <div id="stocksTimeline"></div>
+        <div class="actions-bar">
+          <a href="prompt:오늘의 브리핑 미니앱 주식 탭 최신 속보 기준으로 종목별 추가 확인해 줘" class="action-btn">🔍 특정 종목 더 파보기</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: REAL ESTATE -->
+    <div class="panel" data-panel="realestate">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">🏢 신규 청약·잔여세대</h2>
+          <span class="section-meta">서울·인천·경기(허용)</span>
+        </div>
+        <div id="reSubsList"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">📰 부동산 시장 뉴스</h2>
+          <span class="section-meta">텔레그램 3채널</span>
+        </div>
+        <div id="reNewsList"></div>
+      </section>
+    </div>
+
+    <!-- TAB 4: MONITORING -->
+    <div class="panel" data-panel="monitoring">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">🛠️ 엔지니어링 모니터링</h2>
+          <span class="section-meta" id="monMeta"></span>
+        </div>
+        <div id="monList"></div>
+        <div class="actions-bar">
+          <a href="prompt:오늘의 브리핑 미니앱 모니터링 탭에 있는 알람 중 지금 슬랙 최신 상태 다시 확인해 줘" class="action-btn">🔄 슬랙 최신 알람 다시 확인</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="unlock" id="unlockScreen" hidden>
+  <form class="unlock-card" id="unlockForm">
+    <div class="unlock-icon">🔒</div>
+    <h2>오늘의 브리핑</h2>
+    <p class="unlock-desc">암호화된 브리핑입니다.<br>비밀번호를 입력하면 이 기기에 기억합니다.</p>
+    <input id="unlockInput" type="password" autocomplete="current-password" placeholder="비밀번호" autocapitalize="characters" spellcheck="false">
+    <div class="unlock-err" id="unlockErr"></div>
+    <button type="submit" id="unlockBtn">열기</button>
+    <label class="unlock-remember"><input type="checkbox" id="rememberKey" checked> 이 기기에 기억하기</label>
+  </form>
+</div>
+
+<div class="modal" id="imgModal">
+  <img src="sp500-heatmap.png" alt="S&P 500 히트맵 확대">
+</div>
+
+<script>
+const DEFAULT_DATA = {
+  morning: { dateTitle: "오늘의 브리핑", updatedAt: "", weather: [], schedule: [], tasks: [] },
+  market: { meta: "", indices: [], macro: "" },
+  stocks: [],
+  realestate: { subs: [], news: [] },
+  monitoring: { meta: "", items: [] }
+};
+
+/* ---------- 데이터 로딩 ----------
+   배포본: ./briefing_<이름>.json.enc (AES-GCM 암호문) → 비밀번호로 복호화
+   미니앱/오프라인: 네트워크가 없으므로 localStorage 저장값 → 기본값 순서 */
+const KEY_CACHE = "briefing_key_v1";
+let activeKey = null;
+let probePayload = null;
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(buf) {
+  const arr = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+  return btoa(s);
+}
+function normalizePass(s) {
+  return (s || "").replace(/[\s-]+/g, "").toUpperCase();
+}
+async function deriveKey(pass, saltB64, iter) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: b64ToBytes(saltB64), iterations: iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]
+  );
+}
+async function decryptPayload(payload, key) {
+  const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(payload.iv) }, key, b64ToBytes(payload.data));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function fetchEnc(name) {
+  try {
+    const res = await fetch("./" + name + ".json.enc?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) return await res.json();
+  } catch (e) {}
+  return null;
+}
+async function getCachedKey() {
+  try {
+    const raw = localStorage.getItem(KEY_CACHE);
+    if (!raw) return null;
+    return await crypto.subtle.importKey("raw", b64ToBytes(raw), "AES-GCM", true, ["decrypt"]);
+  } catch (e) {
+    return null;
+  }
+}
+function askPassphrase() {
+  return new Promise((resolve) => {
+    const screen = document.getElementById("unlockScreen");
+    const form = document.getElementById("unlockForm");
+    const input = document.getElementById("unlockInput");
+    const err = document.getElementById("unlockErr");
+    const btn = document.getElementById("unlockBtn");
+    const remember = document.getElementById("rememberKey");
+    screen.hidden = false;
+    input.value = "";
+    err.textContent = "";
+    setTimeout(() => { try { input.focus(); } catch (e) {} }, 60);
+
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const pass = normalizePass(input.value);
+      if (!pass) return;
+      btn.disabled = true;
+      btn.textContent = "확인 중…";
+      err.textContent = "";
+      try {
+        const probe = probePayload || (await fetchEnc("briefing_morning"));
+        if (!probe) throw new Error("no-payload");
+        const key = await deriveKey(pass, probe.kdf.salt, probe.kdf.iter);
+        await decryptPayload(probe, key);
+        if (remember && remember.checked) {
+          try { localStorage.setItem(KEY_CACHE, bytesToB64(await crypto.subtle.exportKey("raw", key))); } catch (e) {}
+        }
+        screen.hidden = true;
+        resolve(key);
+      } catch (e) {
+        err.textContent = "비밀번호가 맞지 않습니다.";
+        btn.disabled = false;
+        btn.textContent = "열기";
+        try { input.select(); } catch (e2) {}
+      }
+    };
+  });
+}
+async function loadKey(name, fallback) {
+  const payload = name === "briefing_morning" && probePayload ? probePayload : await fetchEnc(name);
+  if (payload && activeKey) {
+    try {
+      return await decryptPayload(payload, activeKey);
+    } catch (e) {
+      console.warn("decrypt failed:", name);
+    }
+  }
+  if (!payload) {
+    try {
+      const res = await fetch("./" + name + ".json?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data !== null && typeof data !== "undefined") return data;
+      }
+    } catch (e) {}
+  }
+  try {
+    const raw = localStorage.getItem(name);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return fallback;
+}
+
+async function boot() {
+  probePayload = await fetchEnc("briefing_morning");
+  if (probePayload) {
+    let key = await getCachedKey();
+    if (!key) key = await askPassphrase();
+    activeKey = key;
+    const badge = document.getElementById("lockBadge");
+    if (badge) badge.hidden = false;
+  }
+
+  const morning = await loadKey("briefing_morning", DEFAULT_DATA.morning);
+  const market = await loadKey("briefing_market", DEFAULT_DATA.market);
+  const stocks = await loadKey("briefing_stocks", DEFAULT_DATA.stocks);
+  const realestate = await loadKey("briefing_realestate", DEFAULT_DATA.realestate);
+  const monitoring = await loadKey("briefing_monitoring", DEFAULT_DATA.monitoring);
+  renderAll(morning, market, stocks, realestate, monitoring);
+}
+
+function renderAll(morning, market, stocks, realestate, monitoring) {
+// Render Masthead
+document.getElementById("dateTitle").textContent = morning.dateTitle;
+document.getElementById("updatedAt").textContent = "업데이트 " + morning.updatedAt;
+document.getElementById("weatherStrip").innerHTML = morning.weather.map(w => `
+  <div class="weather-pill">
+    <span class="loc">${w.loc}</span>
+    <span class="temp">${w.temp}</span>
+    <span>${w.rain}</span>
+    <span class="${w.bad ? 'dust-bad' : 'dust-good'}">${w.bad ? '😷 ' + w.dust : w.dust}</span>
+  </div>
+`).join("");
+
+// Render Schedule
+document.getElementById("scheduleList").innerHTML = morning.schedule.length
+  ? morning.schedule.map(s => {
+      const schedName = s.name || s.title || '';
+      const schedNote = s.note || s.desc || '';
+      return `
+      <div class="sched-item">
+        <div class="sched-time">${s.time || ''}</div>
+        <div class="sched-body">
+          <div class="sched-name">${schedName}</div>
+          ${schedNote ? `<div class="sched-note">${schedNote}</div>` : ''}
+        </div>
+      </div>
+    `;
+    }).join("")
+  : `<div style="color:var(--ink-muted);font-size:13px;">오늘 등록된 주요 일정이 없어요.</div>`;
+
+// Render Tasks (with individual localStorage keys)
+function renderTasks() {
+  let doneCount = 0;
+  const html = morning.tasks.map(t => {
+    const isDone = localStorage.getItem("task_done_" + t.id) === "1";
+    if (isDone) doneCount++;
+    return `
+      <div class="task-item ${isDone ? 'done' : ''}" data-task-id="${t.id}">
+        <div class="task-check">✓</div>
+        <div style="min-width:0;flex:1;">
+          <div class="task-title"><span class="tag tag-${t.tagType}">${t.tag}</span>${t.title}</div>
+          <div class="task-desc">${t.desc}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("taskList").innerHTML = html;
+  const remain = morning.tasks.length - doneCount;
+  document.getElementById("taskProgress").textContent = `${doneCount}/${morning.tasks.length} 완료`;
+  document.getElementById("badgeMorning").textContent = remain > 0 ? remain : "완료";
+
+  document.querySelectorAll(".task-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const id = el.getAttribute("data-task-id");
+      const key = "task_done_" + id;
+      if (localStorage.getItem(key) === "1") {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, "1");
+      }
+      renderTasks();
+    });
+  });
+}
+renderTasks();
+
+// Render Market & Stocks
+document.getElementById("marketMeta").textContent = market.meta;
+document.getElementById("indicesGrid").innerHTML = market.indices.map(idx => `
+  <div class="index-card">
+    <div class="index-name">${idx.name}</div>
+    <div class="index-val">${idx.val}</div>
+    <div class="index-chg ${idx.dir}">${idx.chg}</div>
+  </div>
+`).join("");
+document.getElementById("macroSummary").innerHTML = market.macro;
+
+let stockCount = 0;
+document.getElementById("stocksTimeline").innerHTML = stocks.length
+  ? stocks.map(g => {
+      const items = Array.isArray(g.items) ? g.items : [];
+      stockCount += items.length;
+      return `
+        <div class="news-group">
+          <div class="news-time">${g.time || ''}</div>
+          <ul class="news-list">
+            ${items.map(i => {
+              if (typeof i === 'string') return `<li>${i}</li>`;
+              if (i && typeof i === 'object') {
+                if (i.html) return `<li>${i.html}</li>`;
+                const toneCls = i.tone ? `tag-${i.tone}` : 'tag-warn';
+                const tagHtml = i.tag ? `<span class="tag ${toneCls}">${i.tag}</span> ` : '';
+                const bodyHtml = i.title ? `<b>${i.title}</b>${i.desc ? ': ' + i.desc : ''}` : (i.text || i.desc || '');
+                return `<li>${tagHtml}${bodyHtml}</li>`;
+              }
+              return '';
+            }).join("")}
+          </ul>
+        </div>
+      `;
+    }).join("")
+  : `<div style="color:var(--ink-muted);font-size:13px;">오늘 아직 올라온 정시 속보가 없어요.</div>`;
+document.getElementById("badgeStocks").textContent = stockCount;
+
+// Render Real Estate
+document.getElementById("reSubsList").innerHTML = realestate.subs.length
+  ? realestate.subs.map((r, idx) => `
+      <div class="re-card" id="reCard${idx}">
+        <div class="re-head">
+          <div>
+            <div class="re-title">${r.name}</div>
+            <div class="re-loc">${r.loc}</div>
+          </div>
+          <button class="re-toggle" onclick="document.getElementById('reCard${idx}').classList.toggle('open')">상세 ▾</button>
+        </div>
+        <div class="re-price">💰 ${r.price}</div>
+        <div class="re-sched">📅 ${r.sched}</div>
+        <div class="score-row">
+          ${r.scores.map(s => {
+            const cls = s.v === 'O' ? 'score-O' : (s.v === 'X' ? 'score-X' : 'score-T');
+            return `<div class="score-chip ${cls}">${s.k}<br>${s.v}</div>`;
+          }).join("")}
+        </div>
+        <div class="re-details">
+          ${r.scores.map(s => `<div>• <b>${s.k}(${s.v})</b>: ${s.d}</div>`).join("")}
+        </div>
+      </div>
+    `).join("")
+  : `<div style="color:var(--ink-muted);font-size:13px;">오늘 새로 올라온 허용 지역 공고가 없어요.</div>`;
+
+document.getElementById("reNewsList").innerHTML = realestate.news.map(n => `
+  <div class="mon-row">
+    <div class="mon-title">${n.title}</div>
+    <div class="mon-desc">${n.desc}</div>
+  </div>
+`).join("");
+document.getElementById("badgeRe").textContent = realestate.subs.length;
+
+// Render Monitoring
+document.getElementById("monMeta").textContent = monitoring.meta;
+document.getElementById("monList").innerHTML = monitoring.items.map(m => `
+  <div class="mon-row">
+    <div class="mon-title"><span class="tag tag-${m.badgeType}">${m.badge}</span>${m.title}</div>
+    <div class="mon-desc">${m.desc}</div>
+  </div>
+`).join("");
+document.getElementById("badgeMon").textContent = monitoring.items.length;
+
+// Tabs switching
+const tabBtns = document.querySelectorAll(".tab-btn");
+const panels = document.querySelectorAll(".panel");
+const tabOrder = Array.from(tabBtns).map(b => b.dataset.tab);
+function setTab(tabName) {
+  tabBtns.forEach(b => {
+    const isActive = b.dataset.tab === tabName;
+    b.classList.toggle("active", isActive);
+    if (isActive) {
+      b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  });
+  panels.forEach(p => p.classList.toggle("active", p.dataset.panel === tabName));
+  sessionStorage.setItem("active_tab", tabName);
+}
+tabBtns.forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+const savedTab = sessionStorage.getItem("active_tab");
+if (savedTab && tabOrder.includes(savedTab)) setTab(savedTab);
+
+// Swipe to switch tabs (mobile)
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
+let touchIgnored = false;
+const swipeArea = document.querySelector(".grid-desktop");
+if (swipeArea) {
+  swipeArea.addEventListener("touchstart", (e) => {
+    if (window.innerWidth >= 900 || e.touches.length !== 1 || modal.classList.contains("open")) {
+      touchIgnored = true;
+      return;
+    }
+    touchIgnored = false;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  swipeArea.addEventListener("touchend", (e) => {
+    if (touchIgnored || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dt = Date.now() - touchStartTime;
+    if (dt < 600 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      const currentTab = sessionStorage.getItem("active_tab") || tabOrder[0];
+      const idx = tabOrder.indexOf(currentTab);
+      if (idx === -1) return;
+      if (dx < 0 && idx < tabOrder.length - 1) {
+        setTab(tabOrder[idx + 1]);
+      } else if (dx > 0 && idx > 0) {
+        setTab(tabOrder[idx - 1]);
+      }
+    }
+  }, { passive: true });
+}
+
+// Heatmap Modal
+const modal = document.getElementById("imgModal");
+document.getElementById("heatmapWrap").addEventListener("click", () => modal.classList.add("open"));
+modal.addEventListener("click", () => modal.classList.remove("open"));
+}
+
+boot();
+</script>
+</body>
+</html>
