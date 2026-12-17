@@ -1959,17 +1959,17 @@ function renderPortfolio() {
       <button class="pf-del" data-act="del" aria-label="행 삭제">×</button>
     </div>`).join("");
   document.getElementById("pfCash").value = p.cash == null ? "" : p.cash;
-  recalcPortfolio();
+  recalcPortfolio(false);
   updatePfSum();
 }
 
-function recalcPortfolio() {
+function recalcPortfolio(save) {
   const rows = Array.from(document.querySelectorAll("#pfRows .pf-row")).map(r => ({
     name: (r.querySelector(".pf-name").value || "").trim(),
     value: num(r.querySelector(".pf-val").value)
   }));
   const cash = num(document.getElementById("pfCash").value);
-  savePortfolio({ rows, cash });
+  if (save !== false) savePortfolio({ rows, cash });
   updatePfSum();
 
   const box = document.getElementById("pfResult");
@@ -2880,7 +2880,7 @@ function bindCond(id, key, evt) {
 /* ---------- 포트폴리오 이벤트 ---------- */
 function bindPortfolio() {
   const rows = document.getElementById("pfRows");
-  rows.addEventListener("input", recalcPortfolio);
+  rows.addEventListener("input", () => recalcPortfolio(true));
   rows.addEventListener("click", (e) => {
     if (!e.target.closest('[data-act="del"]')) return;
     const p = getPortfolio();
@@ -2896,7 +2896,7 @@ function bindPortfolio() {
     savePortfolio(p);
     renderPortfolio();
   });
-  document.getElementById("pfCash").addEventListener("input", recalcPortfolio);
+  document.getElementById("pfCash").addEventListener("input", () => recalcPortfolio(true));
 }
 
 /* ---------- 접기/펼치기 ---------- */
