@@ -2197,14 +2197,10 @@ function buildNewsItems() {
         url = it.url || "";
       }
       if (!html) return;
-      const pm = html.match(/\(([^()]{2,40})\)\s*$/);
-      if (pm) {
-        const inner = pm[1];
-        const dm = inner.match(/^(\d{1,2}[-\/.]\d{1,2})\s*(.*)$/);
-        if (!source) source = dm ? dm[2] : inner;
-        if (!asof && dm) asof = dm[1];
-        html = html.slice(0, pm.index).trim();
-      }
+      const meta = splitTrailingMeta(html);
+      html = meta.html;
+      if (!source && meta.source) source = meta.source;
+      if (!asof && meta.asof) asof = meta.asof;
       const text = stripTags(html);
       out.push({ id: "n" + hashStr("s|" + text), cat: "stock", time: gtime, asof, source, html, text, url });
     });
@@ -2229,6 +2225,28 @@ function buildNewsItems() {
   });
   NEWS_CACHE = out;
   return out;
+}
+
+/* 끝에 붙은 (12-17 세이브티커) 같은 메타 괄호만 분리한다. 설명용 괄호는 문장에 그대로 둔다. */
+function splitTrailingMeta(html) {
+  const m = String(html).match(/\(([^()]{2,60})\)\s*$/);
+  if (!m) return { html: html, asof: "", source: "" };
+  const inner = m[1];
+  const dm = inner.match(/(\d{1,2}[-\/.]\d{1,2})/);
+  if (dm) {
+    const seg = inner.split("·").map(s => s.trim()).find(s => s.indexOf(dm[1]) >= 0) || inner;
+    const source = seg.replace(dm[1], "").replace(/^[\s·\/]+/, "").trim();
+    return { html: String(html).slice(0, m.index).trim(), asof: dm[1], source };
+  }
+  if (inner.length <= 14 && !/[,\d]/.test(inner) && !/(포함|기준|예정|전망|상회|하회|전년|YoY)/.test(inner)) {
+    return { html: String(html).slice(0, m.index).trim(), asof: "", source: inner.trim() };
+  }
+  const parts = inner.split("·");
+  const cand = parts[parts.length - 1].trim();
+  if (parts.length > 1 && cand.length <= 20 && !/\d/.test(cand)) {
+    return { html: html, asof: "", source: cand };
+  }
+  return { html: html, asof: "", source: "" };
 }
 
 function listKeywords() {
