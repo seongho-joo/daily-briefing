@@ -13,6 +13,33 @@
 | `sp500-heatmap.png` | S&P 500 섹터 히트맵. |
 | `.nojekyll` | Jekyll 처리를 끕니다. |
 
+`index.html`은 피클 `오늘의 브리핑` 미니앱(`mini-apps/daily-briefing/index.html`)을 원본으로 `scripts/build_daily_briefing_page.py`가 생성합니다. 화면 로직은 두 곳이 같고, 이 저장소 판만 잠금 화면과 암호문 로더, 빈 기본값을 씁니다.
+
+## 화면 구조 (2026-12-17 고도화)
+
+- **대시보드(첫 화면)**: 오늘·날씨 / 주식·속보 / 청약·6억 매매 / 회사 모니터링 4개 요약 카드 → 누르면 해당 상세 탭·하위 탭으로 이동.
+- **아침**: 하위 탭 `일정·날씨` / `모니터링·슬랙`
+- **주식**: 하위 탭 `속보·뉴스`(지수·매크로는 접기) / `관심 종목`(좌우 스와이프 카드) / `포트폴리오`
+- **부동산**: 하위 탭 `캘린더` / `청약 공고`(내 조건 입력은 접기) / `서울 6억 매물` / `부동산 뉴스`
+- 입력 패널은 기본 접힘, 속보 목록은 3건 + `전체 보기`, 주요 카드는 좌우 스와이프 + `1 / N` 점 인디케이터.
+- 상단 탭은 좌우 스와이프로도 전환됩니다(카드 캐러셀·캘린더·입력 위에서는 제외).
+
+## 데이터 키
+
+| 키 | 쓰는 곳 |
+| --- | --- |
+| `briefing_morning` | 일정·날씨·챙길 일 |
+| `briefing_market` | 지수·매크로 |
+| `briefing_stocks` | 속보 타임라인 |
+| `briefing_realestate` | 청약 공고(`subs`)·부동산 뉴스(`news`)·매매 후보(`listings`) |
+| `briefing_monitoring` | 엔지니어링 모니터링 |
+| `briefing_watchlist` | 관심 종목 카드(시세·실적·뉴스·반대 이유) |
+
+`briefing_realestate.listings[]` 한 건: `name`, `gu_dong`, `asking_price`, `actual_price`, `actual_date`, `station_walk`, `households`, `built_year`, `rooms`, `slope`(평지/완만/경사(감점)/미확인), `score`, `score_detail`, `source`, `updated_at`, `url`. 확인 안 된 값은 `"미확인"`으로 둡니다.
+
+`briefing_watchlist`는 `{meta, items:[{ticker, name, market, price, change, dir, price_as_of, price_source, extra[], fundamentals[{label, value, period, basis, as_of, source}], news[{title, source, as_of, url}], bears[3], note}]}` 형태입니다. `period`는 분기/연간(TTM), `basis`는 GAAP/Non-GAAP, 확인 안 된 수치는 `"확인 안 됨"`.
+
+
 ## 처음 여는 법
 
 1. 사이트를 열면 🔒 잠금 화면이 뜹니다. 비밀번호를 입력하면 브라우저에서 복호화됩니다.
