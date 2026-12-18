@@ -983,6 +983,23 @@
   .feed-act { flex: 0 0 auto; display: flex; align-items: flex-start; }
   .icon-btn { background: none; border: none; font-size: 15px; line-height: 1; padding: 2px 3px; color: var(--ink-muted); cursor: pointer; }
   .icon-btn.on { color: #B45309; }
+  .kkami-comment {
+    margin-top: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+  .kkami-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-right: 6px;
+    letter-spacing: -0.01em;
+  }
   .feed-empty { font-size: 12.5px; color: var(--ink-muted); padding: 10px 2px; }
   mark { background: var(--warn-bg); color: inherit; border-radius: 3px; padding: 0 1px; font-weight: 800; }
 
@@ -2472,6 +2489,18 @@ const FEED_CFG = {
   re: { scope: ["re"], chips: ["전체", "내 키워드", "저장됨"], el: "feedRe", meta: "feedReMeta" }
 };
 
+function splitCommentText(rawDesc, explicitComment) {
+  let desc = String(rawDesc || "");
+  let comment = String(explicitComment || "").trim();
+  const marker = "💬 까미 코멘트:";
+  const idx = desc.indexOf(marker);
+  if (idx >= 0) {
+    if (!comment) comment = desc.slice(idx + marker.length).trim();
+    desc = desc.slice(0, idx).trim();
+  }
+  return { desc, comment };
+}
+
 function buildNewsItems() {
   if (NEWS_CACHE) return NEWS_CACHE;
   const out = [];
@@ -2486,10 +2515,11 @@ function buildNewsItems() {
         if (it.html) html = it.html;
         else {
           const tag = it.tag ? `<span class="tag tag-${esc(it.tone || "warn")}">${esc(it.tag)}</span> ` : "";
+          const sc = splitCommentText(it.desc || it.text || "", it.comment || "");
           const body = it.title
-            ? `<b>${esc(it.title)}</b>${it.desc ? " — " + esc(it.desc) : ""}`
-            : esc(it.text || it.desc || "");
-          html = tag + body;
+            ? `<b>${esc(it.title)}</b>${sc.desc ? " — " + esc(sc.desc) : ""}`
+            : esc(sc.desc);
+          html = tag + body + (sc.comment ? `<div class="kkami-comment"><span class="kkami-badge">까미 코멘트</span>${esc(sc.comment)}</div>` : "");
         }
         source = it.source || "";
         asof = it.as_of || it.time || "";
@@ -2507,7 +2537,9 @@ function buildNewsItems() {
   RE_NEWS().forEach(n => {
     if (!n) return;
     const title = n.title || "";
-    const desc = n.desc || n.text || "";
+    const rawDesc = n.desc || n.text || "";
+    const sc = splitCommentText(rawDesc, n.comment || "");
+    const desc = sc.desc;
     let source = n.source || "";
     const asof = n.as_of || n.time || "";
     if (!source) {
@@ -2515,10 +2547,10 @@ function buildNewsItems() {
       if (m) source = m[1];
     }
     out.push({
-      id: "n" + hashStr("r|" + title + "|" + desc),
+      id: "n" + hashStr("r|" + title + "|" + rawDesc),
       cat: "re", time: asof, asof: "", source,
-      html: `<b>${esc(title)}</b>${desc ? " — " + esc(desc) : ""}`,
-      text: title + " " + desc,
+      html: `<b>${esc(title)}</b>${desc ? " — " + esc(desc) : ""}` + (sc.comment ? `<div class="kkami-comment"><span class="kkami-badge">까미 코멘트</span>${esc(sc.comment)}</div>` : ""),
+      text: title + " " + rawDesc,
       url: n.url || ""
     });
   });
