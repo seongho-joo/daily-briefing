@@ -2528,11 +2528,10 @@ const FEED_CFG = {
 function splitCommentText(rawDesc, explicitComment) {
   let desc = String(rawDesc || "");
   let comment = String(explicitComment || "").trim();
-  const marker = "💬 까미 코멘트:";
-  const idx = desc.indexOf(marker);
-  if (idx >= 0) {
-    if (!comment) comment = desc.slice(idx + marker.length).trim();
-    desc = desc.slice(0, idx).trim();
+  const m = desc.match(/(?:^|\n|\s)(?:💬\s*)?까미\s*코멘트\s*:/);
+  if (m && typeof m.index === "number") {
+    if (!comment) comment = desc.slice(m.index + m[0].length).trim();
+    desc = desc.slice(0, m.index).trim();
   }
   return { desc, comment };
 }
