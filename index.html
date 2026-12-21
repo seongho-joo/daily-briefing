@@ -1314,6 +1314,35 @@
     transform: scale(0.94);
     background: var(--surface-sub);
   }
+  .refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .refresh-btn:active {
+    transform: scale(0.92);
+    background: var(--surface-sub);
+    color: var(--ink);
+  }
+  .refresh-btn.is-spinning {
+    animation: spinRefresh 0.7s linear infinite;
+  }
+  @keyframes spinRefresh {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
 </style>
 </head>
 <body>
@@ -1321,7 +1350,7 @@
   <header class="masthead">
     <div class="masthead-top">
       <span class="masthead-kicker">DAILY BRIEFING EDITION</span>
-      <span class="masthead-updated"><span id="lockBadge" hidden>🔒 </span><span id="updatedAt"></span></span>
+      <span class="masthead-updated"><span id="lockBadge" hidden>🔒 </span><span id="updatedAt"></span><button type="button" class="refresh-btn" id="refreshBtn" aria-label="새로고침" title="새로고침">↻</button></span>
     </div>
     <h1 class="masthead-title" id="dateTitle"></h1>
     <div class="weather-strip" id="weatherStrip"></div>
@@ -2989,6 +3018,14 @@ boot();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   toggle();
+  const rBtn = document.getElementById("refreshBtn");
+  if (rBtn) {
+    rBtn.addEventListener("click", () => {
+      rBtn.classList.add("is-spinning");
+      rBtn.disabled = true;
+      window.location.reload();
+    });
+  }
 })();
 </script>
 </body>
