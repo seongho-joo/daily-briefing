@@ -1449,13 +1449,23 @@
     <div class="panel" data-panel="re">
       <div class="dday-bar is-hidden" id="ddayBar"></div>
       <div class="sub-tabs">
-        <button class="sub-btn on" data-sub="calendar">캘린더</button>
+        <button class="sub-btn on" data-sub="news">부동산 뉴스</button>
+        <button class="sub-btn" data-sub="calendar">캘린더</button>
         <button class="sub-btn" data-sub="subs">청약 공고</button>
         <button class="sub-btn" data-sub="listings">서울 6억 매물</button>
-        <button class="sub-btn" data-sub="news">부동산 뉴스</button>
       </div>
 
-      <div class="subpanel on" data-subpanel="calendar">
+      <div class="subpanel on" data-subpanel="news">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">📰 부동산 속보</h2>
+            <span class="section-meta" id="feedReMeta"></span>
+          </div>
+          <div id="feedRe" class="feed"></div>
+        </section>
+      </div>
+
+      <div class="subpanel" data-subpanel="calendar">
         <section class="section">
           <div class="section-head">
             <h2 class="section-title">📅 청약 캘린더</h2>
@@ -1531,16 +1541,6 @@
             <span class="section-meta" id="listingMeta"></span>
           </div>
           <div id="listingWrap"></div>
-        </section>
-      </div>
-
-      <div class="subpanel" data-subpanel="news">
-        <section class="section">
-          <div class="section-head">
-            <h2 class="section-title">📰 부동산 속보</h2>
-            <span class="section-meta" id="feedReMeta"></span>
-          </div>
-          <div id="feedRe" class="feed"></div>
         </section>
       </div>
     </div>
