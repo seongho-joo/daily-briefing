@@ -983,6 +983,27 @@
   .feed-act { flex: 0 0 auto; display: flex; align-items: flex-start; }
   .icon-btn { background: none; border: none; font-size: 15px; line-height: 1; padding: 2px 3px; color: var(--ink-muted); cursor: pointer; }
   .icon-btn.on { color: #B45309; }
+  .feed-bullets {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .feed-bullet {
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--ink-sub);
+    padding-left: 11px;
+    text-indent: -11px;
+  }
+  .feed-bullet b { color: var(--ink); font-weight: 700; }
+  .hl {
+    background: rgba(250, 204, 21, 0.30);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
   .kkami-comment {
     margin-top: 6px;
     padding: 7px 10px;
@@ -2403,6 +2424,21 @@ function splitCommentText(rawDesc, explicitComment) {
   return { desc, comment };
 }
 
+function formatDescHtml(desc) {
+  const s = String(desc || "").trim();
+  if (!s) return "";
+  const lines = s.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const hasBullet = lines.length > 1 || lines.some(l => /^[•\-\*]\s+/.test(l));
+  if (!hasBullet) return " — " + esc(s);
+  return `<div class="feed-bullets">${lines.map(l => {
+    const clean = l.replace(/^[•\-\*]\s+/, "");
+    const formatted = esc(clean)
+      .replace(/==(.+?)==/g, '<mark class="hl">$1</mark>')
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    return `<div class="feed-bullet">• ${formatted}</div>`;
+  }).join("")}</div>`;
+}
+
 function buildNewsItems() {
   if (NEWS_CACHE) return NEWS_CACHE;
   const out = [];
@@ -2419,7 +2455,7 @@ function buildNewsItems() {
           const tag = it.tag ? `<span class="tag tag-${esc(it.tone || "warn")}">${esc(it.tag)}</span> ` : "";
           const sc = splitCommentText(it.desc || it.text || "", it.comment || "");
           const body = it.title
-            ? `<b>${esc(it.title)}</b>${sc.desc ? " — " + esc(sc.desc) : ""}`
+            ? `<b>${esc(it.title)}</b>${formatDescHtml(sc.desc)}`
             : esc(sc.desc);
           html = tag + body + (sc.comment ? `<div class="kkami-comment"><span class="kkami-badge">까미 코멘트</span>${esc(sc.comment)}</div>` : "");
         }
@@ -2451,7 +2487,7 @@ function buildNewsItems() {
     out.push({
       id: "n" + hashStr("r|" + title + "|" + rawDesc),
       cat: "re", time: asof, asof: "", source,
-      html: `<b>${esc(title)}</b>${desc ? " — " + esc(desc) : ""}` + (sc.comment ? `<div class="kkami-comment"><span class="kkami-badge">까미 코멘트</span>${esc(sc.comment)}</div>` : ""),
+      html: `<b>${esc(title)}</b>${formatDescHtml(desc)}` + (sc.comment ? `<div class="kkami-comment"><span class="kkami-badge">까미 코멘트</span>${esc(sc.comment)}</div>` : ""),
       text: title + " " + rawDesc,
       url: n.url || ""
     });
