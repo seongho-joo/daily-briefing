@@ -447,16 +447,65 @@
   }
   .re-head > div { min-width: 0; flex: 1; }
   .re-head-acts { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
-  .re-title { font-size: 14.5px; font-weight: 700; }
-  .re-loc { font-size: 12px; color: var(--ink-sub); margin-top: 2px; }
+  .re-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .re-title { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+  .re-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--accent-soft, rgba(59, 130, 246, 0.12));
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .re-loc { font-size: 12px; color: var(--ink-sub); margin-top: 3px; line-height: 1.45; }
+  .re-meta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--surface-sub);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 8px 0;
+  }
+  .re-meta-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .re-meta-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
   .re-price {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--accent);
-    margin: 8px 0 4px;
+    margin: 0;
   }
-  .re-sched { font-size: 12px; color: var(--ink-sub); margin-bottom: 8px; }
+  .re-sched { font-size: 12px; color: var(--ink-sub); margin: 0; }
+  .re-detail-sec { margin-top: 8px; }
+  .re-detail-sec:first-child { margin-top: 0; }
+  .re-detail-hd {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .re-detail-list {
+    margin: 0;
+    padding-left: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.5;
+  }
   .score-row {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -2122,10 +2171,21 @@ function subCard(s, i) {
   const j = judgeSub(s);
   const fav = isFav(s);
   const name = s.name || "";
+  const badge = s.badge || (
+    /행복주택/.test(name) ? "행복주택" :
+    /장기전세|미리내집/.test(name) ? "장기전세" :
+    /맞춤형|공공주택|매입임대/.test(name) ? "공공임대" :
+    /임의|무순위/.test(name + " " + (s.loc || "")) ? "무순위·임의" : "분양"
+  );
+  const dpList = Array.isArray(s.detail_price) ? s.detail_price : (s.detail_price ? [s.detail_price] : []);
+  const dsList = Array.isArray(s.detail_sched) ? s.detail_sched : (s.detail_sched ? [s.detail_sched] : []);
   return `<div class="re-card" data-sub="${i}" id="reCard${i}">
     <div class="re-head">
       <div>
-        <div class="re-title">${fav ? "⭐ " : ""}${esc(name)}</div>
+        <div class="re-title-row">
+          <div class="re-title">${fav ? "⭐ " : ""}${esc(name)}</div>
+          <span class="re-badge">${esc(badge)}</span>
+        </div>
         <div class="re-loc">${esc(s.loc || "")}</div>
       </div>
       <div class="re-head-acts">
@@ -2135,8 +2195,10 @@ function subCard(s, i) {
     </div>
     ${dd ? `<div class="dday-inline">${esc(dd.label)} ${esc(dd.name)} · ${esc(dd.date.slice(5).replace("-", "/"))}</div>` : ""}
     ${j ? `<div class="judge-line"><span class="judge ${j.cls}">${j.level}</span><span class="judge-short">${esc(j.short)}</span></div>` : ""}
-    <div class="re-price">💰 ${esc(s.price || "")}</div>
-    <div class="re-sched">📅 ${esc(s.sched || "")}</div>
+    <div class="re-meta-box">
+      <div class="re-meta-row"><span class="re-meta-lbl">금액</span><span class="re-price">${esc(s.price || "")}</span></div>
+      <div class="re-meta-row"><span class="re-meta-lbl">일정</span><span class="re-sched">${esc(s.sched || "")}</span></div>
+    </div>
     <div class="score-row">
       ${scores.map(sc => {
         const cls = sc.v === "O" ? "score-O" : (sc.v === "X" ? "score-X" : "score-T");
@@ -2144,8 +2206,13 @@ function subCard(s, i) {
       }).join("")}
     </div>
     <div class="re-details">
-      ${scores.map(sc => `<div>• <b>${esc(sc.k)}(${esc(sc.v)})</b>: ${esc(sc.d)}</div>`).join("")}
-      ${j ? `<div style="margin-top:6px;font-weight:700;color:var(--ink-sub)">내 조건 판정 · ${j.level}</div><ul class="judge-reasons">${j.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+      ${dpList.length ? `<div class="re-detail-sec"><div class="re-detail-hd">세부 금액</div><ul class="re-detail-list">${dpList.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      ${dsList.length ? `<div class="re-detail-sec"><div class="re-detail-hd">전체 일정</div><ul class="re-detail-list">${dsList.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      <div class="re-detail-sec">
+        <div class="re-detail-hd">입지 분석 (대표 단지 기준)</div>
+        <ul class="re-detail-list">${scores.map(sc => `<li><b>${esc(sc.k)}(${esc(sc.v)})</b>: ${esc(sc.d)}</li>`).join("")}</ul>
+      </div>
+      ${j ? `<div class="re-detail-sec"><div class="re-detail-hd">내 조건 판정 · ${j.level}</div><ul class="judge-reasons">${j.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}
     </div>
   </div>`;
 }
