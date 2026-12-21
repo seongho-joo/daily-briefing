@@ -1075,6 +1075,8 @@
   mark { background: var(--warn-bg); color: inherit; border-radius: 3px; padding: 0 1px; font-weight: 800; }
 
   /* 매물 카드 */
+  .llist { display: flex; flex-direction: column; gap: 10px; }
+  .llist > * { min-width: 0; }
   .lcard {
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -2419,18 +2421,24 @@ function listingCard(l) {
     <div class="lrow"><span class="k">역 도보</span>${v(l.station_walk)}</div>
     <div class="lrow"><span class="k">세대수</span>${v(l.households)}</div>
     <div class="lrow"><span class="k">준공</span>${v(l.built_year)}</div>
-    <div class="lrow"><span class="k">방</span>${v(l.rooms != null && l.rooms !== "" ? l.rooms + "개" : l.rooms)}</div>
+    <div class="lrow"><span class="k">방</span>${v(l.rooms)}</div>
     <div class="lrow"><span class="k">지형</span>${v(l.slope, slopeCls)}</div>
     ${l.score_detail ? `<div class="lscore-detail">${esc(l.score_detail)}</div>` : ""}
     <div class="lfoot">${esc(l.source || "출처 미확인")}${l.updated_at ? " · " + esc(l.updated_at) : ""}${l.url ? ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">매물 보기</a>` : ""}</div>
   </article>`;
 }
 
+function listingSortKey(l) {
+  // 최근에 추가·갱신된 매물(updated_at)이 위로 오도록 정렬한다. 값이 없으면 뒤로.
+  const u = String((l && l.updated_at) || "").trim();
+  return u || "0000-00-00 00:00";
+}
+
 function renderListings() {
-  const arr = LISTINGS();
+  const arr = LISTINGS().slice().sort((a, b) => listingSortKey(b).localeCompare(listingSortKey(a)));
   const wrap = document.getElementById("listingWrap");
   const meta = document.getElementById("listingMeta");
-  meta.textContent = arr.length ? arr.length + "건 · 부동산 브리핑 기준" : "수집된 매물 없음";
+  meta.textContent = arr.length ? arr.length + "건 · 부동산 브리핑 기준 · 최신 갱신순" : "수집된 매물 없음";
   if (!arr.length) {
     wrap.innerHTML = `
       <div class="criteria-row">
@@ -2443,15 +2451,7 @@ function renderListings() {
       </div>`;
     return;
   }
-  wrap.innerHTML = `
-    <div class="carousel" data-noswipe>
-      <div class="car-top">
-        <span class="car-count"></span>
-        <span class="car-nav"><button class="car-btn" data-car="prev" aria-label="이전 매물">‹</button><button class="car-btn" data-car="next" aria-label="다음 매물">›</button></span>
-      </div>
-      <div class="hscroll">${arr.map(listingCard).join("")}</div>
-    </div>`;
-  setupCarousel(wrap);
+  wrap.innerHTML = `<div class="llist">${arr.map(listingCard).join("")}</div>`;
 }
 
 function renderConditions() {
