@@ -2451,7 +2451,15 @@ function renderListings() {
       </div>`;
     return;
   }
-  wrap.innerHTML = `<div class="llist">${arr.map(listingCard).join("")}</div>`;
+  wrap.innerHTML = `
+    <div class="carousel" data-noswipe>
+      <div class="car-top">
+        <span class="car-count"></span>
+        <span class="car-nav"><button class="car-btn" data-car="prev" aria-label="이전 매물">‹</button><button class="car-btn" data-car="next" aria-label="다음 매물">›</button></span>
+      </div>
+      <div class="hscroll">${arr.map(listingCard).join("")}</div>
+    </div>`;
+  setupCarousel(wrap);
 }
 
 function renderConditions() {
