@@ -1095,59 +1095,6 @@
     cursor: pointer;
   }
 
-  /* 메인 대시보드 */
-  .dash { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  @media (min-width: 560px) { .dash { grid-template-columns: 1fr 1fr; } }
-  .dash-card {
-    text-align: left;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    box-shadow: var(--shadow);
-    width: 100%;
-    min-width: 0;
-    cursor: pointer;
-    font-family: var(--font-sans);
-    color: var(--ink);
-    display: block;
-  }
-  .dash-card:active { background: var(--surface-sub); }
-  .dash-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .dash-kicker {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    text-transform: uppercase;
-    min-width: 0;
-  }
-  .dash-go { font-size: 10.5px; color: var(--ink-muted); font-weight: 700; flex: 0 0 auto; }
-  .dash-main { font-size: 15px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
-  .dash-main .dt { font-family: var(--font-mono); color: var(--accent); }
-  .dash-sub { font-size: 11.5px; color: var(--ink-sub); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; }
-  .back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink-sub);
-    font-family: var(--font-sans);
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
-  @media (min-width: 900px) {
-    .back-btn { display: none; }
-    .panel[data-panel="dashboard"] { display: none !important; }
-    .tab-btn[data-tab="dashboard"] { display: none !important; }
-  }
-
   /* 하위 탭 */
   .sub-tabs {
     display: flex;
@@ -1310,42 +1257,14 @@
   </header>
 
   <nav class="tabs" id="tabsNav">
-    <button class="tab-btn active" data-tab="dashboard">🏠 대시보드</button>
-    <button class="tab-btn" data-tab="day">☀️ 아침</button>
+    <button class="tab-btn active" data-tab="day">☀️ 아침</button>
     <button class="tab-btn" data-tab="stocks">📈 주식 <span class="tab-badge" id="badgeStocks"></span></button>
     <button class="tab-btn" data-tab="re">🏠 부동산 <span class="tab-badge" id="badgeRe"></span></button>
   </nav>
 
   <div class="grid-desktop">
-    <!-- TAB 0: DASHBOARD -->
-    <div class="panel active" data-panel="dashboard">
-      <div class="dash">
-        <button class="dash-card" data-go="day" data-sub="schedule">
-          <div class="dash-top"><span class="dash-kicker">오늘 · 날씨</span><span class="dash-go">상세 →</span></div>
-          <div class="dash-main" id="dashMorningMain">-</div>
-          <div class="dash-sub" id="dashMorningSub">-</div>
-        </button>
-        <button class="dash-card" data-go="stocks" data-sub="news">
-          <div class="dash-top"><span class="dash-kicker">주식 · 속보</span><span class="dash-go">상세 →</span></div>
-          <div class="dash-main" id="dashStockMain">-</div>
-          <div class="dash-sub" id="dashStockSub">-</div>
-        </button>
-        <button class="dash-card" data-go="re" data-sub="calendar">
-          <div class="dash-top"><span class="dash-kicker">청약 · 서울 6억 매매</span><span class="dash-go">상세 →</span></div>
-          <div class="dash-main" id="dashReMain">-</div>
-          <div class="dash-sub" id="dashReSub">-</div>
-        </button>
-        <button class="dash-card" data-go="day" data-sub="mon">
-          <div class="dash-top"><span class="dash-kicker">회사 모니터링</span><span class="dash-go">상세 →</span></div>
-          <div class="dash-main" id="dashMonMain">-</div>
-          <div class="dash-sub" id="dashMonSub">-</div>
-        </button>
-      </div>
-    </div>
-
     <!-- TAB 1: DAY (아침·모니터링) -->
-    <div class="panel" data-panel="day">
-      <button class="back-btn" data-back>← 대시보드</button>
+    <div class="panel active" data-panel="day">
       <div class="sub-tabs">
         <button class="sub-btn on" data-sub="schedule">일정·날씨</button>
         <button class="sub-btn" data-sub="mon">모니터링·슬랙 <span class="tab-badge" id="badgeMon"></span></button>
@@ -1388,7 +1307,6 @@
 
     <!-- TAB 2: STOCKS -->
     <div class="panel" data-panel="stocks">
-      <button class="back-btn" data-back>← 대시보드</button>
       <div class="sub-tabs">
         <button class="sub-btn on" data-sub="news">속보·뉴스</button>
         <button class="sub-btn" data-sub="watch">관심 종목</button>
@@ -1458,7 +1376,6 @@
 
     <!-- TAB 3: REAL ESTATE -->
     <div class="panel" data-panel="re">
-      <button class="back-btn" data-back>← 대시보드</button>
       <div class="dday-bar is-hidden" id="ddayBar"></div>
       <div class="sub-tabs">
         <button class="sub-btn on" data-sub="calendar">캘린더</button>
@@ -1804,7 +1721,7 @@ function renderAll() {
   [
     renderMasthead, renderTasks, renderMarket, renderWatchlist, renderPortfolio,
     renderRealestate, renderMonitoring,
-    () => renderFeed("stocks"), () => renderFeed("re"), renderDashboard
+    () => renderFeed("stocks"), () => renderFeed("re")
   ].forEach(fn => {
     try { fn(); } catch (e) { console.warn("[briefing] render failed:", e); }
   });
@@ -2455,56 +2372,6 @@ function renderRealestate() {
   renderListings();
 }
 
-/* ---------- 메인 대시보드 ---------- */
-function setDash(id, html) {
-  const el = document.getElementById(id);
-  if (el) el.innerHTML = html;
-}
-
-function renderDashboard() {
-  const m = (D.morning && typeof D.morning === "object") ? D.morning : {};
-  const sched = Array.isArray(m.schedule) ? m.schedule : [];
-  const first = sched.find(s => /^\d{1,2}:\d{2}$/.test(String(s.time || ""))) || sched[0];
-  const tasks = Array.isArray(m.tasks) ? m.tasks : [];
-  const done = tasks.filter(t => lsGet("task_done_" + String(t.id || hashStr(t.title || ""))) === "1").length;
-  const w = (Array.isArray(m.weather) && m.weather[0]) || null;
-  setDash("dashMorningMain", first
-    ? `<span class="dt">${esc(first.time || "")}</span> ${esc(first.name || first.title || "")}`
-    : "오늘 등록된 일정 없음");
-  setDash("dashMorningSub", [
-    w ? `${esc(w.loc)} ${esc(w.temp)} ${esc(w.rain)}` : "",
-    `챙길 일 ${done}/${tasks.length}`
-  ].filter(Boolean).join(" · "));
-
-  const mk = (D.market && typeof D.market === "object") ? D.market : {};
-  const idx = (Array.isArray(mk.indices) ? mk.indices : []).slice(0, 2);
-  setDash("dashStockMain", idx.length
-    ? idx.map(i => `${esc(i.name)} <span class="${i.dir === "down" ? "down" : "up"}">${esc(i.chg)}</span>`).join(" · ")
-    : "지수 데이터 없음");
-  const fm = feedMeta("stocks");
-  setDash("dashStockSub", `속보 ${fm.total}건 · 안 읽음 ${fm.unread} · 관심 종목 ${WATCH().items.length}`);
-
-  const subs = SUBS();
-  const dd = subs.map(s => ddayOf(subEvents(s))).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
-  setDash("dashReMain", subs.length
-    ? `청약 ${subs.length}건${dd ? ` · <b>${esc(dd.label)}</b> ${esc(dd.name)}` : ""}`
-    : "신규 공고 없음");
-  const L = LISTINGS().length;
-  let condBit = "";
-  if (getCond().any) {
-    let ok = 0;
-    subs.forEach(s => { const j = judgeSub(s); if (j && j.level === "부합") ok++; });
-    condBit = ` · 내 조건 부합 ${ok}`;
-  }
-  setDash("dashReSub", `서울 6억 매매 후보 ${L ? L + "건" : "수집 전"} · 관심 공고 ${subs.filter(isFav).length}${condBit}`);
-
-  const mon = (D.monitoring && typeof D.monitoring === "object") ? D.monitoring : {};
-  const items = Array.isArray(mon.items) ? mon.items : [];
-  const warn = items.filter(i => i.badgeType === "warn").length;
-  setDash("dashMonMain", items.length ? (warn ? `확인 필요 ${warn}건` : "이상 없음") : "점검 데이터 없음");
-  setDash("dashMonSub", `${esc(mon.meta || "기준 시각 미기록")} · 점검 항목 ${items.length}개`);
-}
-
 /* ---------- 모니터링 ---------- */
 function renderMonitoring() {
   const mon = (D.monitoring && typeof D.monitoring === "object") ? D.monitoring : {};
@@ -2881,15 +2748,11 @@ function initTabs() {
       window.setTab(tab);
       if (sub) setSub(tab, sub);
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
-      return;
-    }
-    if (e.target.closest("[data-back]")) {
-      window.setTab("dashboard");
-      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
     }
   });
   const saved = ssGet("active_tab");
   if (saved && order.includes(saved)) window.setTab(saved);
+  else window.setTab("day");
   ["day", "stocks", "re"].forEach(restoreSub);
 }
 
