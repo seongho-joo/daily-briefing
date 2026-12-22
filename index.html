@@ -1889,9 +1889,10 @@ function renderTasks() {
     return;
   }
   let doneCount = 0;
+  const dateKey = hashStr(String(m.dateTitle || ""));
   box.innerHTML = tasks.map(t => {
     const id = String(t.id || hashStr(t.title || ""));
-    const isDone = lsGet("task_done_" + id) === "1";
+    const isDone = lsGet("task_done_" + dateKey + "_" + id) === "1";
     if (isDone) doneCount++;
     return `
       <div class="task-item ${isDone ? "done" : ""}" data-task-id="${esc(id)}">
@@ -1908,7 +1909,7 @@ function renderTasks() {
   box.querySelectorAll(".task-item").forEach(el => {
     el.addEventListener("click", () => {
       const id = el.getAttribute("data-task-id");
-      const key = "task_done_" + id;
+      const key = "task_done_" + dateKey + "_" + id;
       if (lsGet(key) === "1") lsDel(key); else lsSet(key, "1");
       renderTasks();
     });
