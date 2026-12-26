@@ -460,6 +460,21 @@
     color: var(--accent);
     line-height: 1.2;
   }
+  .re-badge-new {
+    background: var(--down-bg);
+    color: var(--down);
+    letter-spacing: 0.02em;
+  }
+  .re-badge-up {
+    background: var(--up-bg);
+    color: var(--up);
+  }
+  .lname-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   .re-loc { font-size: 12px; color: var(--ink-sub); margin-top: 5px; line-height: 1.45; }
   .re-meta-box {
     display: flex;
@@ -2213,6 +2228,33 @@ function ddayOf(events) {
 
 function isFav(s) { return lsGet("fav_" + hashStr(s.name || "")) === "1"; }
 
+function kstTodayYmd() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+  const y = kst.getFullYear();
+  const m = String(kst.getMonth() + 1).padStart(2, "0");
+  const d = String(kst.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function subFreshBadge(s) {
+  const today = kstTodayYmd();
+  const added = String((s && s.added_at) || "").slice(0, 10);
+  const updated = String((s && s.updated_at) || "").slice(0, 10);
+  if ((s && s.is_new) || added === today) return `<span class="re-badge re-badge-new">NEW</span>`;
+  if ((s && s.is_updated) || updated === today) return `<span class="re-badge re-badge-up">오늘 갱신</span>`;
+  return "";
+}
+
+function listingFreshBadge(l) {
+  const today = kstTodayYmd();
+  const added = String((l && l.added_at) || "").slice(0, 10);
+  const updated = String((l && l.updated_at) || "").slice(0, 10);
+  if ((l && l.is_new) || added === today) return `<span class="re-badge re-badge-new">NEW</span>`;
+  if ((l && l.is_updated) || updated === today) return `<span class="re-badge re-badge-up">오늘 갱신</span>`;
+  return "";
+}
+
 function subCard(s, i) {
   const scores = Array.isArray(s.scores) ? s.scores : [];
   const dd = ddayOf(subEvents(s));
@@ -2236,6 +2278,7 @@ function subCard(s, i) {
       </div>
     </div>
     <div class="re-badges-row">
+      ${subFreshBadge(s)}
       <span class="re-badge">${esc(badge)}</span>
       ${dd ? `<span class="dday-inline">${esc(dd.label)} ${esc(dd.name)} · ${esc(dd.date.slice(5).replace("-", "/"))}</span>` : ""}
     </div>
@@ -2427,7 +2470,7 @@ function listingCard(l) {
   return `<article class="lcard">
     <div class="lhead">
       <div>
-        <div class="lname">${esc(l.name || "이름 미확인")}</div>
+        <div class="lname-row"><span class="lname">${esc(l.name || "이름 미확인")}</span>${listingFreshBadge(l)}</div>
         <div class="lgu">${esc(l.gu_dong || "위치 미확인")}</div>
       </div>
       <div class="lscore">${l.score != null && l.score !== "" ? esc(l.score) : "미확인"}</div>
